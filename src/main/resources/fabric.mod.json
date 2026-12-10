@@ -1,0 +1,31 @@
+{
+	"schemaVersion": 1,
+	"id": "donut_economy",
+	"version": "${version}+${gitCommit}",
+	"name": "Donut Economy",
+	"description": "A single-player, DonutSMP-style fixed-price shop: /shop to buy, /sell to sell, a real balance in dollars, editable prices and a persistent transaction history.",
+	"authors": [
+		"SinglePlayerDonutShop"
+	],
+	"contact": {
+		"homepage": "https://github.com/GnikLlort/SinglePlayerDonutShop",
+		"sources": "https://github.com/GnikLlort/SinglePlayerDonutShop"
+	},
+	"license": "MIT",
+	"icon": "assets/donut_economy/icon.png",
+	"environment": "*",
+	"entrypoints": {
+		"main": [
+			"dev.donut.economy.DonutEconomy"
+		],
+		"client": [
+			"dev.donut.economy.client.ClientNetwork"
+		]
+	},
+	"depends": {
+		"fabricloader": ">=0.19.0",
+		"minecraft": "~26.3",
+		"java": ">=25",
+		"fabric-api": "*"
+	}
+}

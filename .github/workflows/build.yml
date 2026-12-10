@@ -1,0 +1,104 @@
+name: build
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    name: Build and test
+    runs-on: ubuntu-24.04
+    env:
+      # github.sha works on pull_request runs too, where GITHUB_SHA in the shell
+      # is the merge commit; either way the jar can name the commit it came from.
+      STAMP_COMMIT: ${{ github.sha }}
+    steps:
+      - uses: actions/checkout@v6
+
+      - name: Set up JDK 25
+        uses: actions/setup-java@v5
+        with:
+          java-version: '25'
+          distribution: 'microsoft'
+
+      - name: Make the Gradle wrapper executable
+        run: chmod +x ./gradlew
+
+      # Downloads are the fragile part of CI: Maven Central rate-limits shared
+      # runners, so the dependency cache is kept between runs.
+      - name: Cache Gradle downloads
+        uses: actions/cache@v4
+        with:
+          path: |
+            ~/.gradle/caches/modules-2
+            ~/.gradle/caches/loom-cache
+            ~/.gradle/wrapper
+          key: gradle-${{ runner.os }}-${{ hashFiles('gradle/wrapper/gradle-wrapper.properties', 'gradle.properties', 'build.gradle') }}
+          restore-keys: gradle-${{ runner.os }}-
+
+      # Compile in stages so a failure names the stage it came from. Each stage
+      # retries: Maven Central answers 429 to shared CI runners fairly often, and
+      # a rate limit is not a build failure.
+      - name: Compile common sources
+        run: ./tools/gradle-retry.sh compileJava -PgitCommit=${STAMP_COMMIT:0:7}
+
+      - name: Compile client sources
+        run: ./tools/gradle-retry.sh compileClientJava -PgitCommit=${STAMP_COMMIT:0:7}
+
+      - name: Run unit tests
+        run: ./tools/gradle-retry.sh test -PgitCommit=${STAMP_COMMIT:0:7}
+
+      - name: Build the jar
+        run: ./tools/gradle-retry.sh build -PgitCommit=${STAMP_COMMIT:0:7}
+
+      - name: Upload the mod jar
+        if: success()
+        uses: actions/upload-artifact@v4
+        with:
+          name: donut-economy-jar
+          path: build/libs/*.jar
+          if-no-files-found: error
+
+      # GitHub's log endpoints are not reachable from every environment, so the
+      # interesting part of the log is also posted as a commit comment, which
+      # the API can read back.
+      - name: Publish the build log as a commit comment
+        if: always()
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          if [ ! -f build.log ]; then
+            echo "No build log was captured." > build.log
+          fi
+          {
+            echo "Build result for ${GITHUB_SHA}"
+            echo
+            echo "== errors and warnings =="
+            grep -n -E -A4 "error:" build.log | head -200
+            echo
+            echo "== test results =="
+            grep -h -o 'tests="[0-9]*" skipped="[0-9]*" failures="[0-9]*" errors="[0-9]*"' build/test-results/test/*.xml 2>/dev/null | head -20 || echo "none"
+            grep -h -o '<testcase name="[^"]*"' build/test-results/test/*.xml 2>/dev/null | head -30
+            echo "-- failing assertions --"
+            grep -h -B2 -A8 '<failure' build/test-results/test/*.xml 2>/dev/null | grep -E "testcase name|failure message|PriceFileTest|ShopServiceTest|DatabaseDefaultsTest|at dev\\.donut" | head -40
+            echo
+            echo "== jar contents =="
+            for jar in build/libs/*.jar; do
+              [ -f "$jar" ] || continue
+              echo "-- $jar"
+              echo "client classes: $(unzip -l "$jar" | grep -c 'dev/donut/economy/client/')"
+              echo "common classes: $(unzip -l "$jar" | grep -c 'dev/donut/economy/[a-c]')"
+              unzip -l "$jar" | awk '{print $4}' | grep -E "dev/donut/economy/client/" | head -8
+              echo "-- fabric.mod.json as shipped:"
+              unzip -p "$jar" fabric.mod.json | grep -E '"version"|"id"|environment' | head -5
+            done
+            echo
+            echo "== tail =="
+            tail -40 build.log
+          } > summary.md 2>&1 || cp build.log summary.md
+          gh api -X POST "repos/${GITHUB_REPOSITORY}/commits/${GITHUB_SHA}/comments" \
+            -f body="$(cat summary.md)" > /dev/null || echo "could not post the log comment"
