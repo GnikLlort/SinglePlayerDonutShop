@@ -101,8 +101,18 @@ refused unless the entry sets `"allowCustomItems": true`.
 ./gradlew build        # jar in build/libs/
 ```
 
-Requires JDK 25. The unit tests run with `./gradlew test` and need nothing from
-Minecraft: the shop rules are driven with a fake inventory.
+Requires JDK 25. `./gradlew test` runs the unit tests; they need nothing from
+Minecraft. What they cover:
+
+| Area | What is proved |
+| --- | --- |
+| Purchases | price times quantity is charged exactly; too expensive, full inventory, disabled and nonsense quantities are refused without moving anything; a short delivery is refunded to the cent |
+| Sales | exactly what left the inventory is paid for; selling the same stack twice pays once; unsellable items are left alone |
+| Concurrency | a second transaction on the same account cannot start while one is running |
+| History | newest first, trimmed to the configured limit, and totals rebuild from the ledger |
+| Persistence | a balance survives a save and a reload |
+| Price file | bad entries are reported and skipped without emptying the shop; the documented `buy`/`sell` spellings load; prices round-trip |
+| Shipped catalogue | every preset is usable, no item is declared twice, and nothing sells for as much as it costs |
 
 ## Design notes
 
