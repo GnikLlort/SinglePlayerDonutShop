@@ -366,6 +366,28 @@ public final class ShopScreen extends ScreenBase {
 	}
 
 	/**
+	 * Asks the server to buy. Whether the total is large enough to need a second
+	 * click is the server's decision: it answers {@code CONFIRM_BUY} and
+	 * {@link ConfirmScreen} takes over from there.
+	 */
+	private void confirmPurchase(CatalogItem item, int amount) {
+		if (!item.purchasable()) {
+			say("This item is not for sale.", GuiTheme.ERROR);
+			return;
+		}
+		ClientNetwork.send(ShopPayloads.request(ShopPayloads.Action.BUY, item.id(), amount));
+	}
+
+	/** Price times quantity, saturating instead of overflowing. */
+	private static long totalFor(CatalogItem item, int quantity) {
+		try {
+			return Math.multiplyExact(item.buyPrice(), (long) quantity);
+		} catch (ArithmeticException overflow) {
+			return Long.MAX_VALUE;
+		}
+	}
+
+	/**
 	 * Moves to a step of the shop. Searching is its own screen, so it is opened
 	 * rather than switched to.
 	 */
