@@ -37,6 +37,7 @@ public final class DonutEconomy implements ModInitializer {
 		this.catalogManager = new CatalogManager(this.configManager);
 		this.catalogManager.reload();
 
+		LOGGER.info("Donut Economy: loading the shop commands and network channel...");
 		ServerHooks.register();
 		LOGGER.info("Donut Economy ready: {} catalogue entries, {} problem(s) in the price file.",
 			this.catalogManager.catalog().size(), this.catalogManager.catalog().loadProblems().size());
