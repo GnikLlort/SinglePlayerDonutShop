@@ -115,9 +115,12 @@ public final class DatabaseDefaults {
 	 * Every catalogue line exactly as declared, duplicates included, so tests can
 	 * prove there are none. The public catalogue keeps the first entry per id.
 	 */
-	static List<Line> allLines() {
-		List<Line> lines = new ArrayList<>(lines());
-		return lines;
+	public static List<String> allItemIds() {
+		List<String> ids = new ArrayList<>();
+		for (Line line : lines()) {
+			ids.add(line.itemId);
+		}
+		return ids;
 	}
 
 	/** Convenience: the catalogue as a map keyed by item id. */

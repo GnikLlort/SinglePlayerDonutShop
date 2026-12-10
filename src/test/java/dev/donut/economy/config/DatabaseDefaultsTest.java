@@ -43,9 +43,9 @@ class DatabaseDefaultsTest {
 		// end_stone line with null prices once zeroed the real one.
 		List<String> seen = new ArrayList<>();
 		List<String> duplicates = new ArrayList<>();
-		for (var line : DatabaseDefaults.allLines()) {
-			if (!seen.add(line.itemId())) {
-				duplicates.add(line.itemId());
+		for (String itemId : DatabaseDefaults.allItemIds()) {
+			if (!seen.add(itemId)) {
+				duplicates.add(itemId);
 			}
 		}
 		assertTrue(duplicates.isEmpty(), "declared more than once: " + duplicates);
