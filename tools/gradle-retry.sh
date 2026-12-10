@@ -6,7 +6,7 @@ set -uo pipefail
 
 task="$1"
 attempt=1
-max=5
+max=8
 
 while [ "$attempt" -le "$max" ]; do
 	echo "::group::./gradlew $task (attempt $attempt)"
@@ -20,7 +20,7 @@ while [ "$attempt" -le "$max" ]; do
 
 	if grep -qE "status code 429|Too Many Requests|Could not GET|Read timed out|Connection reset" build.log; then
 		echo "Repository hiccup on attempt $attempt; retrying in $((attempt * 15))s."
-		sleep $((attempt * 15))
+		sleep $((attempt * 20))
 		attempt=$((attempt + 1))
 		continue
 	fi

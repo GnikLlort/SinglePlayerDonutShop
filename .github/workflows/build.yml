@@ -24,6 +24,18 @@ jobs:
       - name: Make the Gradle wrapper executable
         run: chmod +x ./gradlew
 
+      # Downloads are the fragile part of CI: Maven Central rate-limits shared
+      # runners, so the dependency cache is kept between runs.
+      - name: Cache Gradle downloads
+        uses: actions/cache@v4
+        with:
+          path: |
+            ~/.gradle/caches/modules-2
+            ~/.gradle/caches/loom-cache
+            ~/.gradle/wrapper
+          key: gradle-${{ runner.os }}-${{ hashFiles('gradle/wrapper/gradle-wrapper.properties', 'gradle.properties', 'build.gradle') }}
+          restore-keys: gradle-${{ runner.os }}-
+
       # Compile in stages so a failure names the stage it came from. Each stage
       # retries: Maven Central answers 429 to shared CI runners fairly often, and
       # a rate limit is not a build failure.
