@@ -6,7 +6,6 @@ import dev.donut.economy.client.ClientShopState;
 import dev.donut.economy.config.ShopCategory;
 import dev.donut.economy.money.CurrencyFormat;
 import dev.donut.economy.net.ShopPayloads;
-import java.util.ArrayList;
 import java.util.List;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.screens.Screen;
@@ -378,15 +377,6 @@ public final class ShopScreen extends ScreenBase {
 		ClientNetwork.send(ShopPayloads.request(ShopPayloads.Action.BUY, item.id(), amount));
 	}
 
-	/** Price times quantity, saturating instead of overflowing. */
-	private static long totalFor(CatalogItem item, int quantity) {
-		try {
-			return Math.multiplyExact(item.buyPrice(), (long) quantity);
-		} catch (ArithmeticException overflow) {
-			return Long.MAX_VALUE;
-		}
-	}
-
 	/**
 	 * Moves to a step of the shop. Searching is its own screen, so it is opened
 	 * rather than switched to.
@@ -523,14 +513,5 @@ public final class ShopScreen extends ScreenBase {
 			return;
 		}
 		rebuild();
-	}
-
-	/** A list of names for the search screen, sorted the way the grid shows them. */
-	static List<String> categoryNames() {
-		List<String> names = new ArrayList<>();
-		for (ShopCategory category : ShopCategory.values()) {
-			names.add(category.displayName());
-		}
-		return names;
 	}
 }
