@@ -80,7 +80,7 @@ jobs:
             grep -h -o 'tests="[0-9]*" skipped="[0-9]*" failures="[0-9]*" errors="[0-9]*"' build/test-results/test/*.xml 2>/dev/null | head -20 || echo "none"
             grep -h -o '<testcase name="[^"]*"' build/test-results/test/*.xml 2>/dev/null | head -30
             echo "-- failing assertions --"
-            grep -h -A3 '<failure' build/test-results/test/*.xml 2>/dev/null | head -60
+            grep -h -B2 -A8 '<failure' build/test-results/test/*.xml 2>/dev/null | grep -E "testcase name|failure message|PriceFileTest|ShopServiceTest|DatabaseDefaultsTest|at dev\\.donut" | head -40
             echo
             echo "== jar contents =="
             for jar in build/libs/*.jar; do
