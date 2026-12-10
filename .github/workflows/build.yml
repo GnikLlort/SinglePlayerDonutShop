@@ -66,6 +66,9 @@ jobs:
             echo
             echo "== test results =="
             grep -h -o 'tests="[0-9]*" skipped="[0-9]*" failures="[0-9]*" errors="[0-9]*"' build/test-results/test/*.xml 2>/dev/null | head -20 || echo "none"
+            grep -h -o '<testcase name="[^"]*"' build/test-results/test/*.xml 2>/dev/null | head -30
+            echo "-- failing assertions --"
+            grep -h -A3 '<failure' build/test-results/test/*.xml 2>/dev/null | head -60
             echo
             echo "== tail =="
             tail -40 build.log
