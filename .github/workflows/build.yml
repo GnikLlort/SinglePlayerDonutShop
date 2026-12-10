@@ -86,8 +86,11 @@ jobs:
             for jar in build/libs/*.jar; do
               [ -f "$jar" ] || continue
               echo "-- $jar"
-              unzip -l "$jar" | awk '{print $4}' | grep -E "\\.class$|fabric\\.mod\\.json|assets/" | head -40
-              unzip -p "$jar" fabric.mod.json | head -25
+              echo "client classes: $(unzip -l "$jar" | grep -c 'dev/donut/economy/client/')"
+              echo "common classes: $(unzip -l "$jar" | grep -c 'dev/donut/economy/[a-c]')"
+              unzip -l "$jar" | awk '{print $4}' | grep -E "dev/donut/economy/client/" | head -8
+              echo "-- fabric.mod.json as shipped:"
+              unzip -p "$jar" fabric.mod.json | grep -E '"version"|"id"|environment' | head -5
             done
             echo
             echo "== tail =="
