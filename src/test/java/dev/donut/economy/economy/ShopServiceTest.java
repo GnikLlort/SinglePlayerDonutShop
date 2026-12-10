@@ -295,7 +295,7 @@ class ShopServiceTest {
 		Account restored = second.account(this.accountId);
 		assertEquals(expected, restored.balance());
 		assertEquals(1, restored.purchaseCount(), "the purchase survived the round trip");
-		assertEquals(cents("918.00"), expected);
+		assertEquals(cents("982.00"), expected, "two diamonds at 9.00 each");
 	}
 
 	@Test
