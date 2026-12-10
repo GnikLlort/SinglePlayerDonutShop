@@ -203,7 +203,7 @@ public final class ShopPayloads {
 	 * @param itemId   the item the click was about
 	 * @param quantity how many, already multiplied out by the client's buttons
 	 */
-	public record Request(Action action, String itemId, int quantity, boolean includeOffhand)
+	public record Request(Action action, String itemId, int quantity, boolean includeOffhand, boolean confirmed)
 			implements CustomPacketPayload {
 		public static final Type<Request> TYPE = new Type<>(id("request"));
 		public static final StreamCodec<RegistryFriendlyByteBuf, Request> CODEC = StreamCodec.of(
@@ -212,6 +212,7 @@ public final class ShopPayloads {
 				buffer.writeUtf(payload.itemId == null ? "" : payload.itemId, MAX_STRING);
 				buffer.writeVarInt(payload.quantity);
 				buffer.writeBoolean(payload.includeOffhand);
+				buffer.writeBoolean(payload.confirmed);
 			},
 			buffer -> {
 				Action action;
@@ -223,7 +224,8 @@ public final class ShopPayloads {
 				String itemId = buffer.readUtf(MAX_STRING);
 				int quantity = buffer.readVarInt();
 				boolean offhand = buffer.readBoolean();
-				return new Request(action, itemId, quantity, offhand);
+				boolean confirmed = buffer.readBoolean();
+				return new Request(action, itemId, quantity, offhand, confirmed);
 			});
 
 		@Override
@@ -254,10 +256,26 @@ public final class ShopPayloads {
 
 	/** Convenience for the client: a request with no quantity. */
 	public static Request request(Action action) {
-		return new Request(action, "", 0, false);
+		return new Request(action, "", 0, false, false);
 	}
 
 	public static Request request(Action action, String itemId, int quantity) {
-		return new Request(action, itemId, quantity, false);
+		return new Request(action, itemId, quantity, false, false);
+	}
+
+	/**
+	 * The same request, marked as the player's second, confirming click.
+	 *
+	 * <p>The server does not trust this flag for anything except "the player has
+	 * already been asked and said yes": every price, quantity and balance is
+	 * still checked from scratch.
+	 */
+	public static Request confirmed(Action action, String itemId, int quantity, boolean includeOffhand) {
+		return new Request(action, itemId, quantity, includeOffhand, true);
+	}
+
+	/** A request that may touch the offhand, used by {@code /sell all}. */
+	public static Request requestWithOffhand(Action action, String itemId, int quantity) {
+		return new Request(action, itemId, quantity, true, false);
 	}
 }

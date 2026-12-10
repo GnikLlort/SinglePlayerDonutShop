@@ -417,23 +417,23 @@ public final class ShopScreen extends ScreenBase {
 	}
 
 	private void confirmPurchase(CatalogItem item, int amount) {
-		long total = 0;
-		try {
-			total = Math.multiplyExact(item.buyPrice(), (long) amount);
-		} catch (ArithmeticException ignored) {
-			total = Long.MAX_VALUE;
-		}
-		long threshold = ClientShopState.get().confirmAboveCents();
-		if (threshold > 0 && total >= threshold) {
-			this.view = View.CONFIRM;
-			rebuild();
-			return;
-		}
 		if (!item.purchasable()) {
 			say("This item is not for sale.", GuiTheme.ERROR);
 			return;
 		}
+		// The confirmation threshold is the server's to apply: it answers with
+		// CONFIRM and this screen, in turn, opens ConfirmScreen. Two places
+		// deciding would eventually disagree.
 		ClientNetwork.send(ShopPayloads.request(ShopPayloads.Action.BUY, item.id(), amount));
+	}
+
+	/** Price times quantity, saturating instead of overflowing. */
+	private static long totalFor(CatalogItem item, int quantity) {
+		try {
+			return Math.multiplyExact(item.buyPrice(), (long) quantity);
+		} catch (ArithmeticException overflow) {
+			return Long.MAX_VALUE;
+		}
 	}
 
 	private void openScreen(Screen screen) {
@@ -544,8 +544,18 @@ public final class ShopScreen extends ScreenBase {
 	public void onStateChanged() {
 		ClientShopState state = ClientShopState.get();
 		if (!state.lastResultMessage().isEmpty() && System.currentTimeMillis() - state.lastResultAt() < 5000) {
-			say(state.lastResultMessage(), "CONFIRM".equals(state.lastResultKind()) ? GuiTheme.MONEY
+			say(state.lastResultMessage(), state.lastResultKind().startsWith("CONFIRM") ? GuiTheme.MONEY
 				: ("FAIL".equals(state.lastResultKind()) ? GuiTheme.ERROR : GuiTheme.SUCCESS));
+		}
+
+		// The server decides when a total is large enough to need a second
+		// click; show exactly what it asked about.
+		if (state.lastResultKind().startsWith("CONFIRM") && state.lastResultQuantity() > 0) {
+			ClientNetwork.send(ShopPayloads.request(ShopPayloads.Action.REFRESH));
+			openScreen(new ConfirmScreen(state.lastResultAction(), state.lastResultItemId(),
+				state.lastResultQuantity(), false, state.lastResultTotal(), state.lastResultBalanceAfter(),
+				state.lastResultMessage()));
+			return;
 		}
 		rebuild();
 	}

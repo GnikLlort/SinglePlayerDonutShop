@@ -99,10 +99,11 @@ public final class ShopNetwork {
 		}
 
 		Account account = economy.accountFor(player);
-		boolean needsConfirm = service.needsPurchaseConfirmation(cost)
+		boolean needsConfirm = !request.confirmed()
+			&& service.needsPurchaseConfirmation(cost)
 			&& cost <= account.balance() && quantity <= space;
 		if (needsConfirm) {
-			ServerPlayNetworking.send(player, new ShopPayloads.Result("CONFIRM",
+			ServerPlayNetworking.send(player, new ShopPayloads.Result("CONFIRM_BUY",
 				item.id(), "Click again to confirm: " + quantity + " x " + item.displayName() + " for "
 					+ currency.format(cost), quantity, cost, account.balance()));
 			sounds.confirm(player);
@@ -151,9 +152,9 @@ public final class ShopNetwork {
 		} catch (ArithmeticException overflow) {
 			potential = 0;
 		}
-		if (potential > 0 && service.needsSaleConfirmation(potential)
+		if (!request.confirmed() && potential > 0 && service.needsSaleConfirmation(potential)
 			&& request.quantity() <= inventory.countEligible(item.id(), item.allowCustom(), includeOffhand)) {
-			ServerPlayNetworking.send(player, new ShopPayloads.Result("CONFIRM",
+			ServerPlayNetworking.send(player, new ShopPayloads.Result("CONFIRM_SELL",
 				item.id(), "Click again to confirm selling " + request.quantity() + " x " + item.displayName()
 					+ " for " + currency.format(potential), request.quantity(), potential, account.balance()));
 			sounds.confirm(player);

@@ -259,10 +259,16 @@ public final class SellScreen extends ScreenBase {
 	@Override
 	public void onStateChanged() {
 		ClientShopState state = ClientShopState.get();
+		if (state.lastResultKind().startsWith("CONFIRM") && state.lastResultQuantity() > 0) {
+			openScreen(new ConfirmScreen(ShopPayloads.Action.SELL, state.lastResultItemId(),
+				state.lastResultQuantity(), false, state.lastResultTotal(), state.lastResultBalanceAfter(),
+				state.lastResultMessage()));
+			return;
+		}
 		if (!state.lastResultMessage().isEmpty() && System.currentTimeMillis() - state.lastResultAt() < 5000) {
 			this.message = state.lastResultMessage();
 			this.messageColour = "FAIL".equals(state.lastResultKind()) ? GuiTheme.ERROR
-				: "CONFIRM".equals(state.lastResultKind()) ? GuiTheme.MONEY : GuiTheme.SUCCESS;
+				: state.lastResultKind().startsWith("CONFIRM") ? GuiTheme.MONEY : GuiTheme.SUCCESS;
 			this.messageAt = System.currentTimeMillis();
 		}
 		rebuild();

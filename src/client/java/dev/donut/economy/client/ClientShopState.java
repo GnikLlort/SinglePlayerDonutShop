@@ -42,6 +42,9 @@ public final class ClientShopState {
 	private String lastResultKind = "";
 	private String lastResultItem = "";
 	private String lastResultMessage = "";
+	private int lastResultQuantity;
+	private long lastResultTotal;
+	private long lastResultBalanceAfter;
 	private long lastResultAt;
 	private long lastSnapshotAt;
 	private boolean awaitingReply;
@@ -95,6 +98,9 @@ public final class ClientShopState {
 		this.lastResultKind = result.kind();
 		this.lastResultItem = result.itemId();
 		this.lastResultMessage = result.message();
+		this.lastResultQuantity = result.quantity();
+		this.lastResultTotal = result.total();
+		this.lastResultBalanceAfter = result.balanceAfter();
 		this.lastResultAt = System.currentTimeMillis();
 		this.awaitingReply = false;
 		this.balance = result.balanceAfter() > 0 ? result.balanceAfter() : this.balance;
@@ -171,6 +177,35 @@ public final class ClientShopState {
 
 	public String lastResultItem() {
 		return this.lastResultItem;
+	}
+
+	/** How many items the server asked to confirm, or 0 if it did not. */
+	public int lastResultQuantity() {
+		return this.lastResultQuantity;
+	}
+
+	/** The item the server asked to confirm. */
+	public String lastResultItemId() {
+		return this.lastResultItem;
+	}
+
+	public long lastResultTotal() {
+		return this.lastResultTotal;
+	}
+
+	public long lastResultBalanceAfter() {
+		return this.lastResultBalanceAfter;
+	}
+
+	/**
+	 * The action the confirmation is about: a {@code CONFIRM} answer is always
+	 * about a buy or a sell, never anything else.
+	 */
+	public ShopPayloads.Action lastResultAction() {
+		if (this.lastResultKind.endsWith("SELL") || "SELL".equals(this.lastResultKind)) {
+			return ShopPayloads.Action.SELL;
+		}
+		return ShopPayloads.Action.BUY;
 	}
 
 	public String lastResultMessage() {
