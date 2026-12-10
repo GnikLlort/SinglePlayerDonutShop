@@ -11,7 +11,7 @@ import net.minecraft.client.gui.components.EditBox;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.network.chat.Component;
-import net.minecraft.resources.Identifier;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.item.ItemStack;
 
 /**
@@ -132,7 +132,7 @@ public final class SearchScreen extends ScreenBase {
 				continue;
 			}
 			CatalogItem item = results.get(position);
-			Identifier identifier = Identifier.tryParse(item.id());
+			ResourceLocation identifier = Identifier.tryParse(item.id());
 			var resolved = identifier == null ? null : BuiltInRegistries.ITEM.getValue(identifier);
 			if (resolved != null) {
 				ItemStack stack = new ItemStack(resolved);

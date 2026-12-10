@@ -500,7 +500,7 @@ public final class ShopCommands {
 		long cents;
 		try {
 			cents = Money.fromDollars(new java.math.BigDecimal(raw));
-		} catch (NumberFormatException | IllegalArgumentException error) {
+		} catch (IllegalArgumentException error) {
 			source.sendFailure(Component.literal("\"" + raw + "\" is not an amount of money."));
 			return 0;
 		}

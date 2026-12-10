@@ -10,7 +10,8 @@ import java.util.List;
 import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
-import net.minecraft.resources.Identifier;
+import net.minecraft.network.protocol.common.custom.CustomPacketPayload.Type;
+import net.minecraft.resources.ResourceLocation;
 
 /**
  * Everything that crosses the wire between the shop screen and the server.
@@ -42,8 +43,8 @@ public final class ShopPayloads {
 	private ShopPayloads() {
 	}
 
-	public static Identifier id(String path) {
-		return Identifier.fromNamespaceAndPath("donut_economy", path);
+	public static ResourceLocation id(String path) {
+		return ResourceLocation.fromNamespaceAndPath("donut_economy", path);
 	}
 
 	// =====================================================================

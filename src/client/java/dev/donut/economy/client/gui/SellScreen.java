@@ -11,7 +11,7 @@ import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.network.chat.Component;
-import net.minecraft.resources.Identifier;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.item.ItemStack;
 
@@ -246,7 +246,7 @@ public final class SellScreen extends ScreenBase {
 	}
 
 	private static String idOf(ItemStack stack) {
-		Identifier identifier = BuiltInRegistries.ITEM.getKey(stack.getItem());
+		ResourceLocation identifier = BuiltInRegistries.ITEM.getKey(stack.getItem());
 		return identifier == null ? "" : identifier.toString();
 	}
 

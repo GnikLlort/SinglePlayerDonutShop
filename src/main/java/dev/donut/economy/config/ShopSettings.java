@@ -76,7 +76,7 @@ public final class ShopSettings {
 	public boolean verboseLogging = false;
 
 	/** Problems found while the file was read; not written back. */
-	transient List<String> loadProblems = new ArrayList<>();
+	public transient List<String> loadProblems = new ArrayList<>();
 
 	public static ShopSettings defaults() {
 		return new ShopSettings();

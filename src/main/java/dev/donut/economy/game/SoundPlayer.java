@@ -4,7 +4,7 @@ import dev.donut.economy.config.ShopSettings;
 import net.minecraft.core.Holder;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.network.protocol.game.ClientboundSoundPacket;
-import net.minecraft.resources.Identifier;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundEvents;
@@ -41,7 +41,7 @@ public final class SoundPlayer {
 
 	/** SoundEvents constants that are plain values are wrapped in a holder here. */
 	private static Holder<SoundEvent> of(SoundEvent event) {
-		Identifier id = BuiltInRegistries.SOUND_EVENT.getKey(event);
+		ResourceLocation id = BuiltInRegistries.SOUND_EVENT.getKey(event);
 		return id == null ? null : Holder.Reference.createStandAlone(BuiltInRegistries.SOUND_EVENT,
 			net.minecraft.resources.ResourceKey.create(net.minecraft.core.registries.Registries.SOUND_EVENT, id));
 	}

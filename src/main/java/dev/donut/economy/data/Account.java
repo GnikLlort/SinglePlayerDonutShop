@@ -108,7 +108,7 @@ public final class Account {
 	 * history: an existing account must never be reset by a starting-balance
 	 * change in the settings.
 	 */
-	void openWith(long startingCents, long now, int historyLimit) {
+	public void openWith(long startingCents, long now, int historyLimit) {
 		this.createdAt = now;
 		if (this.balance == 0 && this.history.isEmpty() && startingCents > 0) {
 			this.balance = startingCents;
@@ -123,7 +123,7 @@ public final class Account {
 	 * <p>The caller has already validated that the money and items are
 	 * available; this method is the single place where the ledger changes.
 	 */
-	void apply(TransactionType type, String itemId, String displayName, int quantity, long unitPrice, long total,
+	public void apply(TransactionType type, String itemId, String displayName, int quantity, long unitPrice, long total,
 			long now, int historyLimit) {
 		switch (type) {
 			case PURCHASE -> {

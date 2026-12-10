@@ -60,7 +60,7 @@ jobs:
             echo "Build result for ${GITHUB_SHA}"
             echo
             echo "== errors and warnings =="
-            grep -n -E "error:|warning:|FAILURE|Caused by|Execution failed|BUILD (SUCCESSFUL|FAILED)" build.log | head -120
+            grep -n -E -A4 "error:" build.log | head -200
             echo
             echo "== test results =="
             grep -h -o 'tests="[0-9]*" skipped="[0-9]*" failures="[0-9]*" errors="[0-9]*"' build/test-results/test/*.xml 2>/dev/null | head -20 || echo "none"
