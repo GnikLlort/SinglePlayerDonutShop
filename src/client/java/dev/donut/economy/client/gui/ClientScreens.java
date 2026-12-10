@@ -25,6 +25,11 @@ public final class ClientScreens {
 	 * which is filled by the snapshot the server sends when the screen opens.
 	 */
 	public static void open(ServerPlayer player, ShopScreens.Page page) {
+		open(player, page, "");
+	}
+
+	/** Opens a shop screen, passing an argument such as a search query. */
+	public static void open(ServerPlayer player, ShopScreens.Page page, String argument) {
 		Minecraft client = Minecraft.getInstance();
 		if (client.player == null) {
 			return;
@@ -39,7 +44,7 @@ public final class ClientScreens {
 			case SELL -> client.gui.setScreen(new SellScreen());
 			case HISTORY -> client.gui.setScreen(new HistoryScreen());
 			case ACCOUNT -> client.gui.setScreen(new AccountScreen());
-			case SEARCH -> client.gui.setScreen(new SearchScreen());
+			case SEARCH -> client.gui.setScreen(new SearchScreen(argument));
 		}
 	}
 }

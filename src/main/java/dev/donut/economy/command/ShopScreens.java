@@ -49,6 +49,15 @@ public final class ShopScreens {
 	}
 
 	public static void open(ServerPlayer player, Page page) {
+		open(player, page, "");
+	}
+
+	/** Opens the search screen with a query already typed in. */
+	public static void openSearch(ServerPlayer player, String query) {
+		open(player, Page.SEARCH, query);
+	}
+
+	private static void open(ServerPlayer player, Page page, String argument) {
 		if (unavailable) {
 			player.sendSystemMessage(net.minecraft.network.chat.Component.literal(
 				"The shop screen is not available in this environment."));
@@ -56,8 +65,8 @@ public final class ShopScreens {
 		}
 		try {
 			Class<?> opener = Class.forName(CLIENT_OPENER, true, ShopScreens.class.getClassLoader());
-			var method = opener.getMethod("open", ServerPlayer.class, Page.class);
-			method.invoke(null, player, page);
+			var method = opener.getMethod("open", ServerPlayer.class, Page.class, String.class);
+			method.invoke(null, player, page, argument);
 		} catch (ClassNotFoundException | NoSuchMethodException absent) {
 			unavailable = true;
 			LOGGER.info("The shop screens are not present (common-only installation); commands still work.");

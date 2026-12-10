@@ -130,6 +130,13 @@ public final class ShopCommands {
 			return 0;
 		}
 		String query = StringArgumentType.getString(context, "query");
+		ServerPlayer player = source.getPlayer();
+		if (player != null) {
+			// In game, the screen shows the same results with prices and buy
+			// buttons; the chat listing is for the console and command blocks.
+			ShopScreens.openSearch(player, query);
+			return 1;
+		}
 		CurrencyFormat currency = currency();
 		List<CatalogItem> results = economy.service().catalog().search(query, 20);
 		if (results.isEmpty()) {

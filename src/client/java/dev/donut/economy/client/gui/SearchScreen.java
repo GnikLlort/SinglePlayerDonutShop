@@ -27,8 +27,17 @@ public final class SearchScreen extends ScreenBase {
 	private int page;
 	private String query = "";
 
+	private final String initialQuery;
+
 	public SearchScreen() {
+		this("");
+	}
+
+	/** Opens with the query filled in, used by {@code /shop search <text>}. */
+	public SearchScreen(String initialQuery) {
 		super(Component.literal("Search the Shop"));
+		this.initialQuery = initialQuery == null ? "" : initialQuery;
+		this.query = this.initialQuery;
 	}
 
 	@Override
