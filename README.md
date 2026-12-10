@@ -151,6 +151,38 @@ Minecraft. What they cover:
   sales, refunds, the re-entrancy guard and history trimming are covered by JUnit
   tests using an `InventoryBridge` that counts item ids.
 
+## Troubleshooting
+
+**The mod does not appear in the mod list.** Search the log for `donut_economy`.
+If it is missing entirely, the jar is not in the folder the launcher actually
+reads. Add it through the launcher (`Profile settings -> Mods -> folder icon`)
+rather than copying it into `%appdata%\.minecraft\mods`.
+
+**On Lunar Client.** Lunar uses its own game directory per profile — on a
+default install the profile root is
+`C:\Users\<you>\.lunarclient\profiles\pack`, so mods belong in
+`...\profiles\pack\mods`, not in `.minecraft\mods`, which Lunar ignores. Use
+the profile's **Mods** tab (folder icon) to be sure, and check the jar shows as
+**Enabled**.
+
+**A line to look for.** The mod logs one line when it loads:
+
+```
+Donut Economy ready: 137 catalogue entries, 0 problem(s) in the price file.
+```
+
+If that line is absent, the mod never ran. If it is present but `/shop` does
+nothing, the command registration is the problem, not the mod file.
+
+**`/shop` says the screen is not available.** That message comes from the
+common half running without the client half — it happens on a dedicated server,
+where the shop is text-only by design (`/shop list`, `/shop search`, `/sell hand`
+still work).
+
+**Prices look wrong after editing `prices.json`.** Run `/shop reload`; it prints
+how many problems it found, and the log names each bad entry. A file that fails
+to parse is left untouched on disk.
+
 ## Licence
 
 MIT.
