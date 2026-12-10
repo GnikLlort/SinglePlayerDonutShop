@@ -24,18 +24,20 @@ jobs:
       - name: Make the Gradle wrapper executable
         run: chmod +x ./gradlew
 
-      # Compile in stages so a failure names the stage it came from.
+      # Compile in stages so a failure names the stage it came from. Each stage
+      # retries: Maven Central answers 429 to shared CI runners fairly often, and
+      # a rate limit is not a build failure.
       - name: Compile common sources
-        run: ./gradlew compileJava --stacktrace 2>&1 | tee -a build.log
+        run: ./tools/gradle-retry.sh compileJava
 
       - name: Compile client sources
-        run: ./gradlew compileClientJava --stacktrace 2>&1 | tee -a build.log
+        run: ./tools/gradle-retry.sh compileClientJava
 
       - name: Run unit tests
-        run: ./gradlew test --stacktrace 2>&1 | tee -a build.log
+        run: ./tools/gradle-retry.sh test
 
       - name: Build the jar
-        run: ./gradlew build --stacktrace 2>&1 | tee -a build.log
+        run: ./tools/gradle-retry.sh build
 
       - name: Upload the mod jar
         if: success()

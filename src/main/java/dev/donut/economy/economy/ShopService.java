@@ -224,6 +224,22 @@ public final class ShopService {
 	 */
 	public TransactionResult sell(String accountId, InventoryBridge inventory, String itemId, int quantity,
 			boolean includeOffhand) {
+		return guarded(account(accountId), () -> sellLocked(accountId, inventory, itemId, quantity, includeOffhand));
+	}
+
+	/**
+	 * Runs an action under the account's busy guard and returns
+	 * {@link TransactionResult.Reason#ACCOUNT_BUSY} if the account was already
+	 * inside one. Used by {@link #sell} and by the guard test, which needs a
+	 * seam that sits inside the guard rather than in front of it.
+	 */
+	TransactionResult guarded(Account account, java.util.function.Supplier<TransactionResult> action) {
+		return locked(account, action);
+	}
+
+	/** The body of a sale, without the guard; only {@link #sell} and tests may call it. */
+	TransactionResult sellLocked(String accountId, InventoryBridge inventory, String itemId, int quantity,
+			boolean includeOffhand) {
 		CatalogItem item = this.catalog.get(itemId);
 		if (item == null) {
 			return TransactionResult.failure(TransactionResult.Reason.NOT_CONFIGURED, itemId, itemId);
@@ -235,8 +251,8 @@ public final class ShopService {
 			return TransactionResult.failure(TransactionResult.Reason.INVALID_QUANTITY, itemId, item.displayName());
 		}
 
-		Account account = account(accountId);
-		return locked(account, () -> {
+		{
+			Account account = account(accountId);
 			int available = inventory.countEligible(itemId, item.allowCustom(), includeOffhand);
 			if (available <= 0) {
 				return TransactionResult.failure(TransactionResult.Reason.NOTHING_TO_SELL, itemId, item.displayName());
@@ -284,7 +300,7 @@ public final class ShopService {
 			this.store.markDirty();
 
 			return TransactionResult.success(removed, total, account.balance(), itemId, item.displayName());
-		});
+		}
 	}
 
 	/** Adds money to an account (commands, rewards). */
