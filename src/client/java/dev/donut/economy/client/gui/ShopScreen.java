@@ -365,6 +365,19 @@ public final class ShopScreen extends ScreenBase {
 			messageColour(System.currentTimeMillis(), GuiTheme.TEXT_DIM));
 	}
 
+	/**
+	 * Moves to a step of the shop. Searching is its own screen, so it is opened
+	 * rather than switched to.
+	 */
+	private void setView(View next) {
+		if (next == View.SEARCH) {
+			openScreen(new SearchScreen());
+			return;
+		}
+		this.view = next;
+		rebuild();
+	}
+
 	/** Swaps this screen for another shop screen. */
 	private void openScreen(Screen screen) {
 		if (this.minecraft != null) {
