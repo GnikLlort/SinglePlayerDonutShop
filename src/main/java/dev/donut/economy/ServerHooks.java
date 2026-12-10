@@ -65,10 +65,10 @@ public final class ServerHooks {
 		}
 		registered = true;
 
-		PayloadTypeRegistry.playC2S().register(ShopPayloads.Request.TYPE, ShopPayloads.Request.CODEC);
-		PayloadTypeRegistry.playS2C().register(ShopPayloads.Snapshot.TYPE, ShopPayloads.Snapshot.CODEC);
-		PayloadTypeRegistry.playS2C().register(ShopPayloads.Result.TYPE, ShopPayloads.Result.CODEC);
-		PayloadTypeRegistry.playS2C().register(ShopPayloads.History.TYPE, ShopPayloads.History.CODEC);
+		PayloadTypeRegistry.serverboundPlay().register(ShopPayloads.Request.TYPE, ShopPayloads.Request.CODEC);
+		PayloadTypeRegistry.clientboundPlay().register(ShopPayloads.Snapshot.TYPE, ShopPayloads.Snapshot.CODEC);
+		PayloadTypeRegistry.clientboundPlay().register(ShopPayloads.Result.TYPE, ShopPayloads.Result.CODEC);
+		PayloadTypeRegistry.clientboundPlay().register(ShopPayloads.History.TYPE, ShopPayloads.History.CODEC);
 
 		ServerLifecycleEvents.SERVER_STARTING.register(server -> {
 			try {
