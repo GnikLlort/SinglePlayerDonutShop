@@ -2,7 +2,7 @@ package dev.donut.economy.game;
 
 import dev.donut.economy.catalog.Catalog;
 import net.minecraft.core.registries.BuiltInRegistries;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 
@@ -17,7 +17,7 @@ import net.minecraft.world.item.ItemStack;
 public final class ItemResolver implements Catalog.ItemMetadata {
 	@Override
 	public Catalog.Meta lookup(String itemId) {
-		ResourceLocation identifier = ResourceLocation.tryParse(itemId);
+		Identifier identifier = Identifier.tryParse(itemId);
 		if (identifier == null) {
 			return null;
 		}
@@ -26,7 +26,7 @@ public final class ItemResolver implements Catalog.ItemMetadata {
 			return null;
 		}
 		// AIR is registered under minecraft:air and is not a shop item.
-		if (item == BuiltInRegistries.ITEM.getValue(ResourceLocation.withDefaultNamespace("air"))) {
+		if (item == BuiltInRegistries.ITEM.getValue(Identifier.withDefaultNamespace("air"))) {
 			return null;
 		}
 
@@ -37,7 +37,7 @@ public final class ItemResolver implements Catalog.ItemMetadata {
 
 	/** Whether this id names a real item that can be put in an inventory. */
 	public static boolean exists(String itemId) {
-		ResourceLocation identifier = ResourceLocation.tryParse(itemId);
+		Identifier identifier = Identifier.tryParse(itemId);
 		if (identifier == null) {
 			return false;
 		}
@@ -46,7 +46,7 @@ public final class ItemResolver implements Catalog.ItemMetadata {
 
 	/** Resolves an id to a fresh stack of {@code count}, or {@code ItemStack.EMPTY}. */
 	public static ItemStack stack(String itemId, int count) {
-		ResourceLocation identifier = ResourceLocation.tryParse(itemId);
+		Identifier identifier = Identifier.tryParse(itemId);
 		if (identifier == null) {
 			return ItemStack.EMPTY;
 		}
@@ -59,7 +59,7 @@ public final class ItemResolver implements Catalog.ItemMetadata {
 
 	/** The registry id of a stack, or an empty string for a malformed stack. */
 	public static String idOf(ItemStack stack) {
-		ResourceLocation identifier = BuiltInRegistries.ITEM.getKey(stack.getItem());
+		Identifier identifier = BuiltInRegistries.ITEM.getKey(stack.getItem());
 		return identifier == null ? "" : identifier.toString();
 	}
 }

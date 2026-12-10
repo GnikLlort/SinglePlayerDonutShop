@@ -13,7 +13,7 @@ import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.input.KeyEvent;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.network.chat.Component;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.world.item.ItemStack;
 
 /**
@@ -515,7 +515,7 @@ public final class ShopScreen extends ScreenBase {
 	}
 
 	private static net.minecraft.world.item.Item resolve(String itemId) {
-		ResourceLocation identifier = Identifier.tryParse(itemId);
+		Identifier identifier = Identifier.tryParse(itemId);
 		if (identifier == null) {
 			return net.minecraft.world.item.Items.AIR;
 		}

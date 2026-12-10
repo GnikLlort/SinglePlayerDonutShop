@@ -7,7 +7,7 @@ import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.input.KeyEvent;
 import net.minecraft.client.input.MouseButtonEvent;
 import net.minecraft.network.chat.Component;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import org.lwjgl.glfw.GLFW;
 
 /**
@@ -223,8 +223,8 @@ public abstract class ScreenBase extends Screen {
 	}
 
 	/** Shortcut used by several screens. */
-	protected static ResourceLocation icon(String path) {
-		return ResourceLocation.withDefaultNamespace("textures/gui/sprites/" + path);
+	protected static Identifier icon(String path) {
+		return Identifier.withDefaultNamespace("textures/gui/sprites/" + path);
 	}
 
 	/** Draws the screen content; called from the render pass. */

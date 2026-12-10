@@ -14,7 +14,7 @@ import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.network.chat.Component;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.world.item.ItemStack;
 
 /**
@@ -107,7 +107,7 @@ public final class HistoryScreen extends ScreenBase {
 
 			int iconX = this.leftPos + GuiTheme.PADDING + 2;
 			int iconY = rowY - 1;
-			ResourceLocation identifier = Identifier.tryParse(transaction.itemId());
+			Identifier identifier = Identifier.tryParse(transaction.itemId());
 			var resolved = identifier == null ? null : BuiltInRegistries.ITEM.getValue(identifier);
 			if (resolved != null) {
 				ItemStack stack = new ItemStack(resolved);

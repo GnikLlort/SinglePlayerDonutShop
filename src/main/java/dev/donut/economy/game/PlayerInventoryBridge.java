@@ -5,7 +5,7 @@ import java.util.ArrayList;
 import java.util.List;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.component.DataComponents;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.entity.player.Player;
@@ -45,7 +45,7 @@ public final class PlayerInventoryBridge implements InventoryBridge {
 
 	@Override
 	public int spaceFor(String itemId) {
-		ResourceLocation identifier = ResourceLocation.tryParse(itemId);
+		Identifier identifier = Identifier.tryParse(itemId);
 		if (identifier == null) {
 			return 0;
 		}
@@ -78,7 +78,7 @@ public final class PlayerInventoryBridge implements InventoryBridge {
 		if (quantity <= 0) {
 			return 0;
 		}
-		ResourceLocation identifier = ResourceLocation.tryParse(itemId);
+		Identifier identifier = Identifier.tryParse(itemId);
 		if (identifier == null) {
 			return 0;
 		}
@@ -119,7 +119,7 @@ public final class PlayerInventoryBridge implements InventoryBridge {
 		if (quantity <= 0) {
 			return 0;
 		}
-		ResourceLocation identifier = ResourceLocation.tryParse(itemId);
+		Identifier identifier = Identifier.tryParse(itemId);
 		if (identifier == null) {
 			return 0;
 		}
@@ -161,7 +161,7 @@ public final class PlayerInventoryBridge implements InventoryBridge {
 
 	@Override
 	public int countEligible(String itemId, boolean allowCustom, boolean includeOffhand) {
-		ResourceLocation identifier = ResourceLocation.tryParse(itemId);
+		Identifier identifier = Identifier.tryParse(itemId);
 		if (identifier == null) {
 			return 0;
 		}
