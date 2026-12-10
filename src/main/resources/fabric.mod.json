@@ -19,8 +19,7 @@
 			"dev.donut.economy.DonutEconomy"
 		],
 		"client": [
-			"dev.donut.economy.client.ClientNetwork",
-			"dev.donut.economy.client.DonutEconomyClient"
+			"dev.donut.economy.client.ClientNetwork"
 		]
 	},
 	"depends": {

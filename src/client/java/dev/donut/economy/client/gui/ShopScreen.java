@@ -438,7 +438,7 @@ public final class ShopScreen extends ScreenBase {
 
 	private void openScreen(Screen screen) {
 		if (this.minecraft != null) {
-			this.minecraft.gui.setScreen(screen);
+			this.minecraft.setScreen(screen);
 		}
 	}
 
@@ -502,10 +502,6 @@ public final class ShopScreen extends ScreenBase {
 			+ (item.sellable() ? "  |  Sell " + currency.format(item.sellPrice()) : "  |  not sellable");
 	}
 
-	private static boolean inside(double mouseX, double mouseY, int x, int y, int width, int height) {
-		return mouseX >= x && mouseX < x + width && mouseY >= y && mouseY < y + height;
-	}
-
 	private void drawItem(GuiGraphicsExtractor graphics, ItemStack stack, int x, int y) {
 		if (stack.isEmpty()) {
 			return;
@@ -536,7 +532,7 @@ public final class ShopScreen extends ScreenBase {
 
 	@Override
 	protected boolean onKey(KeyEvent event) {
-		if (event.input() == org.lwjgl.glfw.GLFW.GLFW_KEY_BACKSPACE && this.view != View.CATEGORIES) {
+		if (event.input() == com.mojang.blaze3d.platform.InputConstants.KEY_BACKSPACE && this.view != View.CATEGORIES) {
 			this.view = View.CATEGORIES;
 			rebuild();
 			return true;

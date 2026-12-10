@@ -8,7 +8,7 @@ import net.minecraft.client.input.KeyEvent;
 import net.minecraft.client.input.MouseButtonEvent;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
-import org.lwjgl.glfw.GLFW;
+import com.mojang.blaze3d.platform.InputConstants;
 
 /**
  * A screen that draws a shop panel and a row of hit areas.
@@ -40,8 +40,25 @@ public abstract class ScreenBase extends Screen {
 	protected int panelHeight = GuiTheme.PANEL_HEIGHT;
 	protected final List<HitArea> hitAreas = new ArrayList<>();
 
+	/** The shop screen currently on display, so packets can find it. */
+	private static ScreenBase current;
+
 	protected ScreenBase(Component title) {
 		super(title);
+		current = this;
+	}
+
+	/** The visible shop screen, or {@code null} when none is open. */
+	public static ScreenBase current() {
+		return current;
+	}
+
+	@Override
+	public void removed() {
+		if (current == this) {
+			current = null;
+		}
+		super.removed();
 	}
 
 	/** Rebuilds the hit areas whenever the window or the data changes. */
@@ -53,6 +70,11 @@ public abstract class ScreenBase extends Screen {
 		this.leftPos = (this.width - this.panelWidth) / 2;
 		this.topPos = (this.height - this.panelHeight) / 2;
 		rebuild();
+	}
+
+	/** Whether a point is inside a rectangle. */
+	protected static boolean inside(double mouseX, double mouseY, int x, int y, int width, int height) {
+		return mouseX >= x && mouseX < x + width && mouseY >= y && mouseY < y + height;
 	}
 
 	/** Adds a hit area and returns it. */
@@ -187,7 +209,7 @@ public abstract class ScreenBase extends Screen {
 
 	@Override
 	public boolean keyPressed(KeyEvent event) {
-		if (event.input() == GLFW.GLFW_KEY_ESCAPE || event.input() == GLFW.GLFW_KEY_E) {
+		if (event.isEscape() || event.input() == InputConstants.KEY_E) {
 			onClose();
 			return true;
 		}

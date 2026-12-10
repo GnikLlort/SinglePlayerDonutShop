@@ -4,7 +4,6 @@ import dev.donut.economy.net.ShopPayloads;
 import net.fabricmc.api.ClientModInitializer;
 import net.fabricmc.fabric.api.client.networking.v1.ClientPlayConnectionEvents;
 import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking;
-import net.minecraft.client.Minecraft;
 
 /**
  * Receives the server's answers and routes them into {@link ClientShopState}.
@@ -48,8 +47,8 @@ public final class ClientNetwork implements ClientModInitializer {
 
 	/** Tells the visible shop screen that its data moved. */
 	static void refreshOpenScreen() {
-		Minecraft client = Minecraft.getInstance();
-		if (client.screen instanceof dev.donut.economy.client.gui.ScreenBase screen) {
+		dev.donut.economy.client.gui.ScreenBase screen = dev.donut.economy.client.gui.ScreenBase.current();
+		if (screen != null) {
 			screen.onStateChanged();
 		}
 	}
