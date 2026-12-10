@@ -101,7 +101,33 @@ refused unless the entry sets `"allowCustomItems": true`.
 ./gradlew build        # jar in build/libs/
 ```
 
-Requires JDK 25. `./gradlew test` runs the unit tests; they need nothing from
+Requires JDK 25.
+
+### Windows 11
+
+Gradle and the compiler are not separate installs; you need one JDK and the
+`gradlew.bat` that is already in the repository.
+
+```powershell
+winget install EclipseAdoptium.Temurin.25.JDK     # then open a NEW terminal
+java --version                                    # must say 25
+cd C:\dev
+git clone https://github.com/GnikLlort/SinglePlayerDonutShop.git
+cd SinglePlayerDonutShop
+git checkout arena/7b34e19e-singleplayerdonutshop
+.\gradlew.bat build
+```
+
+The jar lands in `build\libs\donut-economy-1.0.0.jar` (ignore the
+`-sources` one). Drop it and the Fabric API jar into `.minecraft\mods` on a
+Fabric **26.3** profile.
+
+- If `java --version` says 8, 17 or 21, Gradle will refuse; fix `JAVA_HOME` or
+  put the Temurin 25 `bin` directory first on `PATH`.
+- Clone outside OneDrive and keep the path short — Loom's cache and long
+  package names together can exceed Windows' path limit.
+- `.\gradlew.bat runClient` launches a development client with the mod loaded,
+  which is handy for checking the screens without copying jars around. `./gradlew test` runs the unit tests; they need nothing from
 Minecraft. What they cover:
 
 | Area | What is proved |
