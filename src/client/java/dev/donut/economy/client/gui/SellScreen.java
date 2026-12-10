@@ -252,7 +252,7 @@ public final class SellScreen extends ScreenBase {
 
 	private void openScreen(Screen screen) {
 		if (this.minecraft != null) {
-			this.minecraft.setScreen(screen);
+			this.minecraft.gui.setScreen(screen);
 		}
 	}
 

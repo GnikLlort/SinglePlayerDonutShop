@@ -438,7 +438,7 @@ public final class ShopScreen extends ScreenBase {
 
 	private void openScreen(Screen screen) {
 		if (this.minecraft != null) {
-			this.minecraft.setScreen(screen);
+			this.minecraft.gui.setScreen(screen);
 		}
 	}
 
