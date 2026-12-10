@@ -32,31 +32,44 @@ public record PriceEntry(
 			return new Result(null, problems);
 		}
 
+		String conflict = raw.conflictingSpelling();
+		if (conflict != null) {
+			problems.add(itemId + ": " + conflict + "; use one spelling");
+		}
+
 		ShopCategory category = ShopCategory.byKey(raw.category);
 		if (category == null) {
 			problems.add(itemId + ": unknown category \"" + raw.category + "\" (expected one of: " + ShopCategory.keys() + ")");
 		}
 
 		long buy = 0;
-		if (raw.buyPrice != null) {
+		if (raw.buyDollars() != null) {
 			try {
-				buy = PriceFile.toCents(itemId, "buyPrice", raw.buyPrice);
+				buy = PriceFile.toCents(itemId, "buy", raw.buyDollars());
 			} catch (IllegalArgumentException error) {
 				problems.add(error.getMessage());
 			}
 		}
 
 		long sell = 0;
-		if (raw.sellPrice != null) {
+		if (raw.sellDollars() != null) {
 			try {
-				sell = PriceFile.toCents(itemId, "sellPrice", raw.sellPrice);
+				sell = PriceFile.toCents(itemId, "sell", raw.sellDollars());
 			} catch (IllegalArgumentException error) {
 				problems.add(error.getMessage());
 			}
 		}
 
-		boolean buyEnabled = raw.buyEnabledOr(raw.buyPrice != null);
-		boolean sellEnabled = raw.sellEnabledOr(raw.sellPrice != null);
+		boolean buyEnabled = raw.buyEnabledOr(raw.buyDollars() != null);
+		boolean sellEnabled = raw.sellEnabledOr(raw.sellDollars() != null);
+
+		// An entry that is enabled but has no price would quietly do nothing.
+		if (buyEnabled && buy <= 0 && raw.buyDollars() == null) {
+			problems.add(itemId + ": buying is enabled but no buy price was given");
+		}
+		if (sellEnabled && sell <= 0 && raw.sellDollars() == null) {
+			problems.add(itemId + ": selling is enabled but no sell price was given");
+		}
 		boolean allowCustom = raw.allowCustomItemsOr(false);
 
 		if (problems.isEmpty()) {

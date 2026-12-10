@@ -17,6 +17,39 @@ public final class RawPriceEntry {
 	/** Dollar price paid to the player, with decimal places allowed. */
 	public BigDecimal sellPrice;
 
+	/**
+	 * Short form of {@link #buyPrice}, which is what the README and every example
+	 * show. Both spellings are accepted; a file that mixes them is reported
+	 * rather than silently picking one.
+	 */
+	public BigDecimal buy;
+
+	/** Short form of {@link #sellPrice}. */
+	public BigDecimal sell;
+
+	/** The buy price in dollars, whichever spelling the file used. */
+	public BigDecimal buyDollars() {
+		return this.buyPrice != null ? this.buyPrice : this.buy;
+	}
+
+	/** The sell price in dollars, whichever spelling the file used. */
+	public BigDecimal sellDollars() {
+		return this.sellPrice != null ? this.sellPrice : this.sell;
+	}
+
+	/** A field named twice with different values, which cannot be resolved. */
+	public String conflictingSpelling() {
+		if (this.buyPrice != null && this.buy != null && this.buyPrice.compareTo(this.buy) != 0) {
+			return "buy and buyPrice disagree (" + this.buy.toPlainString() + " vs " + this.buyPrice.toPlainString()
+				+ ")";
+		}
+		if (this.sellPrice != null && this.sell != null && this.sellPrice.compareTo(this.sell) != 0) {
+			return "sell and sellPrice disagree (" + this.sell.toPlainString() + " vs "
+				+ this.sellPrice.toPlainString() + ")";
+		}
+		return null;
+	}
+
 	/** Absent means "enabled if a price was given". */
 	public Boolean buyEnabled;
 
