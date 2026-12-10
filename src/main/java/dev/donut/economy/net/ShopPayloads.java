@@ -57,7 +57,7 @@ public final class ShopPayloads {
 			long dailyRewardCents, boolean dailyRewardReady, String accountLabel) implements CustomPacketPayload {
 		public static final Type<Snapshot> TYPE = new Type<>(id("snapshot"));
 		public static final StreamCodec<RegistryFriendlyByteBuf, Snapshot> CODEC = StreamCodec.of(
-			(payload, buffer) -> {
+			(buffer, payload) -> {
 				buffer.writeVarInt(payload.items.size());
 				for (CatalogItem item : payload.items) {
 					buffer.writeUtf(item.id(), MAX_STRING);
@@ -124,7 +124,7 @@ public final class ShopPayloads {
 			implements CustomPacketPayload {
 		public static final Type<Result> TYPE = new Type<>(id("result"));
 		public static final StreamCodec<RegistryFriendlyByteBuf, Result> CODEC = StreamCodec.of(
-			(payload, buffer) -> {
+			(buffer, payload) -> {
 				buffer.writeUtf(payload.kind, 32);
 				buffer.writeUtf(payload.itemId, MAX_STRING);
 				buffer.writeUtf(payload.message, 512);
@@ -145,7 +145,7 @@ public final class ShopPayloads {
 	public record History(List<Transaction> transactions, String accountLabel) implements CustomPacketPayload {
 		public static final Type<History> TYPE = new Type<>(id("history"));
 		public static final StreamCodec<RegistryFriendlyByteBuf, History> CODEC = StreamCodec.of(
-			(payload, buffer) -> {
+			(buffer, payload) -> {
 				int count = Math.min(payload.transactions.size(), MAX_HISTORY);
 				buffer.writeVarInt(count);
 				for (int i = 0; i < count; i++) {
@@ -207,7 +207,7 @@ public final class ShopPayloads {
 			implements CustomPacketPayload {
 		public static final Type<Request> TYPE = new Type<>(id("request"));
 		public static final StreamCodec<RegistryFriendlyByteBuf, Request> CODEC = StreamCodec.of(
-			(payload, buffer) -> {
+			(buffer, payload) -> {
 				buffer.writeUtf(payload.action.name(), 32);
 				buffer.writeUtf(payload.itemId == null ? "" : payload.itemId, MAX_STRING);
 				buffer.writeVarInt(payload.quantity);

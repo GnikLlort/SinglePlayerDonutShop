@@ -1,6 +1,7 @@
 package dev.donut.economy.game;
 
 import dev.donut.economy.catalog.Catalog;
+import dev.donut.economy.catalog.ItemMeta;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.resources.Identifier;
 import net.minecraft.world.item.Item;
@@ -16,7 +17,7 @@ import net.minecraft.world.item.ItemStack;
  */
 public final class ItemResolver implements Catalog.ItemMetadata {
 	@Override
-	public Catalog.Meta lookup(String itemId) {
+	public ItemMeta lookup(String itemId) {
 		Identifier identifier = Identifier.tryParse(itemId);
 		if (identifier == null) {
 			return null;
@@ -32,7 +33,7 @@ public final class ItemResolver implements Catalog.ItemMetadata {
 
 		ItemStack stack = new ItemStack(item);
 		int maxStack = Math.max(1, stack.getMaxStackSize());
-		return new Catalog.Meta(maxStack, stack.getHoverName().getString());
+		return new ItemMeta(maxStack, stack.getHoverName().getString());
 	}
 
 	/** Whether this id names a real item that can be put in an inventory. */

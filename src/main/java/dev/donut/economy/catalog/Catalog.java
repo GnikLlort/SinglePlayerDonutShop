@@ -59,7 +59,7 @@ public final class Catalog {
 		List<String> allProblems = new ArrayList<>(problems);
 
 		for (PriceEntry entry : entries) {
-			ItemMetadata.Meta meta = metadata.lookup(entry.itemId());
+			ItemMeta meta = metadata.lookup(entry.itemId());
 			if (meta == null) {
 				allProblems.add(entry.itemId() + ": no such item in this version of Minecraft; the entry was skipped");
 				continue;
@@ -176,9 +176,6 @@ public final class Catalog {
 	/** Item data the catalogue needs from the game. */
 	public interface ItemMetadata {
 		/** Stack size and display name for an item id, or {@code null} if the item does not exist. */
-		Meta lookup(String itemId);
-
-		record Meta(int stackSize, String displayName) {
-		}
+		ItemMeta lookup(String itemId);
 	}
 }
