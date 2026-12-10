@@ -339,6 +339,16 @@ public final class ShopCommands {
 		}
 
 		PlayerInventoryBridge inventory = new PlayerInventoryBridge(player);
+		dev.donut.economy.game.MoveCursor.begin(player);
+		try {
+			return showSellAllPreview(source, inventory, economy, player);
+		} finally {
+			dev.donut.economy.game.MoveCursor.end(player);
+		}
+	}
+
+	private static int showSellAllPreview(CommandSourceStack source, PlayerInventoryBridge inventory,
+			WorldEconomy economy, ServerPlayer player) {
 		CurrencyFormat currency = currency();
 		Catalog catalog = economy.service().catalog();
 		List<String> lines = new ArrayList<>();

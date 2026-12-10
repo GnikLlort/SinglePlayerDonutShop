@@ -53,6 +53,12 @@ public final class ShopNetwork {
 		ShopService service = economy.service();
 		PlayerInventoryBridge inventory = new PlayerInventoryBridge(player);
 
+		// Items held on the cursor are not in a slot; a sale must still see them.
+		boolean parkCursor = request.action() == ShopPayloads.Action.SELL_ALL;
+		if (parkCursor) {
+			dev.donut.economy.game.MoveCursor.begin(player);
+		}
+
 		try {
 			switch (request.action()) {
 				case OPEN, REFRESH -> sendSnapshot(player, economy);
@@ -65,6 +71,9 @@ public final class ShopNetwork {
 				default -> LOGGER.debug("Ignoring unknown shop action {}", request.action());
 			}
 		} finally {
+			if (parkCursor) {
+				dev.donut.economy.game.MoveCursor.end(player);
+			}
 			economy.saveAfterTransaction();
 		}
 	}

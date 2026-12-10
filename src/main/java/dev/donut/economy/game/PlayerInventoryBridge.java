@@ -57,10 +57,11 @@ public final class PlayerInventoryBridge implements InventoryBridge {
 		Inventory inventory = this.player.getInventory();
 		int maxStack = Math.max(1, new ItemStack(item).getMaxStackSize());
 		int space = 0;
+		int parked = MoveCursor.parkedSlot(this.player);
 
 		for (int slot = 0; slot < CARRIED_SLOTS; slot++) {
 			ItemStack stack = inventory.getItem(slot);
-			if (stack.isEmpty()) {
+			if (stack.isEmpty() || slot == parked) {
 				space += maxStack;
 			} else if (stack.is(item)) {
 				space += Math.max(0, maxStack - stack.getCount());
@@ -93,7 +94,11 @@ public final class PlayerInventoryBridge implements InventoryBridge {
 		// First fill partial stacks, which keeps the inventory tidy, then use
 		// empty slots. This mirrors what a player expects from "buy".
 		Inventory inventory = this.player.getInventory();
+		int parked = MoveCursor.parkedSlot(this.player);
 		for (int slot = 0; slot < CARRIED_SLOTS && remaining > 0; slot++) {
+			if (slot == parked) {
+				continue;
+			}
 			ItemStack stack = inventory.getItem(slot);
 			if (!stack.isEmpty() && stack.is(item) && stack.getCount() < maxStack) {
 				int add = Math.min(remaining, maxStack - stack.getCount());
@@ -103,7 +108,7 @@ public final class PlayerInventoryBridge implements InventoryBridge {
 			}
 		}
 		for (int slot = 0; slot < CARRIED_SLOTS && remaining > 0; slot++) {
-			if (inventory.getItem(slot).isEmpty()) {
+			if (slot != parked && inventory.getItem(slot).isEmpty()) {
 				int add = Math.min(remaining, maxStack);
 				inventory.setItem(slot, new ItemStack(item, add));
 				remaining -= add;
@@ -132,9 +137,10 @@ public final class PlayerInventoryBridge implements InventoryBridge {
 		int remaining = quantity;
 
 		// Only the 36 carried slots: never armour (36-39), never the offhand (40).
+		int parked = MoveCursor.parkedSlot(this.player);
 		for (int slot = 0; slot < CARRIED_SLOTS && remaining > 0; slot++) {
 			ItemStack stack = inventory.getItem(slot);
-			if (stack.isEmpty() || !stack.is(item)) {
+			if (slot == parked || stack.isEmpty() || !stack.is(item)) {
 				continue;
 			}
 			if (!allowCustom && isProtected(stack)) {
@@ -172,9 +178,10 @@ public final class PlayerInventoryBridge implements InventoryBridge {
 
 		Inventory inventory = this.player.getInventory();
 		long total = 0;
+		int parked = MoveCursor.parkedSlot(this.player);
 		for (int slot = 0; slot < CARRIED_SLOTS; slot++) {
 			ItemStack stack = inventory.getItem(slot);
-			if (!stack.isEmpty() && stack.is(item) && (allowCustom || !isProtected(stack))) {
+			if (slot != parked && !stack.isEmpty() && stack.is(item) && (allowCustom || !isProtected(stack))) {
 				total += stack.getCount();
 			}
 		}
@@ -189,7 +196,17 @@ public final class PlayerInventoryBridge implements InventoryBridge {
 
 	/** Removes items held in the main hand specifically. */
 	public int removeFromMainHand(int quantity, boolean allowCustom) {
-		ItemStack held = this.player.getMainHandItem();
+		Inventory inventory = this.player.getInventory();
+		int slot = selectedSlot(inventory);
+		// While an item is "on the cursor" the selected slot reads as empty, and
+		// the real stack is the one being held. Handle both, so /sell hand works
+		// whether or not the player has recently clicked something.
+		ItemStack held = MoveCursor.parked(this.player);
+		boolean parked = true;
+		if (held.isEmpty()) {
+			held = inventory.getItem(slot);
+			parked = false;
+		}
 		if (held.isEmpty()) {
 			return 0;
 		}
@@ -201,17 +218,26 @@ public final class PlayerInventoryBridge implements InventoryBridge {
 			return 0;
 		}
 		held.shrink(take);
-		this.player.getInventory().setChanged();
+		if (!parked) {
+			inventory.setChanged();
+		}
 		return take;
+	}
+
+	/** The inventory slot the player has selected in the hotbar. */
+	private static int selectedSlot(Inventory inventory) {
+		int selected = inventory.getSelectedSlot();
+		return selected >= 0 && selected < 9 ? selected : 0;
 	}
 
 	/** Every sellable item the player is carrying, for the "sell all" preview. */
 	public List<String> sellableItemIds() {
 		List<String> ids = new ArrayList<>();
 		Inventory inventory = this.player.getInventory();
+		int parked = MoveCursor.parkedSlot(this.player);
 		for (int slot = 0; slot < CARRIED_SLOTS; slot++) {
 			ItemStack stack = inventory.getItem(slot);
-			if (stack.isEmpty()) {
+			if (slot == parked || stack.isEmpty()) {
 				continue;
 			}
 			String id = ItemResolver.idOf(stack);
