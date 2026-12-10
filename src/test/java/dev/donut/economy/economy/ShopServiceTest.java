@@ -322,7 +322,7 @@ class ShopServiceTest {
 	/** Claims room it does not have, to check the refund path. */
 	private static final class LyingInventory implements InventoryBridge {
 		private final int claimedRoom;
-		private final int actualDelivered;
+		private int actualDelivered;
 		private int held;
 
 		LyingInventory(int claimedRoom, int actualDelivered) {
