@@ -169,11 +169,15 @@ the profile's **Mods** tab (folder icon) to be sure, and check the jar shows as
 **Lines to look for.** The mod logs these, in order:
 
 ```
-Donut Economy loaded. The catalogue is built when a world starts.
+Donut Economy 1.0.0+37afb3e loaded. The catalogue is built when a world starts.
 Opened the economy at .../donut-economy/economy.json (per-world mode).
 ```
 
-The first appears at startup, the second when a world loads. If the first is
+The version carries the commit it was built from — compare it with the commit you
+downloaded the jar from. If it reads `+unknown` on a build you made yourself, the
+jar was built outside a git checkout, which is harmless but unhelpful.
+
+The first line appears at startup, the second when a world loads. If the first is
 absent, the mod never ran. If the second is absent, the world never reached the
 economy — check for an error line from `DonutEconomy` just above it.
 

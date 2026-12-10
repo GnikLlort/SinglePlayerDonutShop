@@ -40,16 +40,16 @@ jobs:
       # retries: Maven Central answers 429 to shared CI runners fairly often, and
       # a rate limit is not a build failure.
       - name: Compile common sources
-        run: ./tools/gradle-retry.sh compileJava
+        run: ./tools/gradle-retry.sh compileJava -PgitCommit=${GITHUB_SHA::7}
 
       - name: Compile client sources
-        run: ./tools/gradle-retry.sh compileClientJava
+        run: ./tools/gradle-retry.sh compileClientJava -PgitCommit=${GITHUB_SHA::7}
 
       - name: Run unit tests
-        run: ./tools/gradle-retry.sh test
+        run: ./tools/gradle-retry.sh test -PgitCommit=${GITHUB_SHA::7}
 
       - name: Build the jar
-        run: ./tools/gradle-retry.sh build
+        run: ./tools/gradle-retry.sh build -PgitCommit=${GITHUB_SHA::7}
 
       - name: Upload the mod jar
         if: success()
