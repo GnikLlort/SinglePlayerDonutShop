@@ -82,6 +82,14 @@ jobs:
             echo "-- failing assertions --"
             grep -h -A3 '<failure' build/test-results/test/*.xml 2>/dev/null | head -60
             echo
+            echo "== jar contents =="
+            for jar in build/libs/*.jar; do
+              [ -f "$jar" ] || continue
+              echo "-- $jar"
+              unzip -l "$jar" | awk '{print $4}' | grep -E "\\.class$|fabric\\.mod\\.json|assets/" | head -40
+              unzip -p "$jar" fabric.mod.json | head -25
+            done
+            echo
             echo "== tail =="
             tail -40 build.log
           } > summary.md 2>&1 || cp build.log summary.md
