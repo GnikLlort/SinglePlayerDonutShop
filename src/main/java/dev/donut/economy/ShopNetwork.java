@@ -61,7 +61,7 @@ public final class ShopNetwork {
 				case BUY_MAX -> buy(player, economy, service, inventory, currency, sounds, request, true);
 				case SELL -> sell(player, economy, service, inventory, currency, sounds, request, false);
 				case SELL_HAND -> sellHand(player, economy, service, inventory, currency, sounds, request);
-				case SELL_ALL -> sellAll(player, economy, service, inventory, currency, sounds);
+				case SELL_ALL -> sellAll(player, economy, service, inventory, currency, sounds, request.confirmed());
 				default -> LOGGER.debug("Ignoring unknown shop action {}", request.action());
 			}
 		} finally {
@@ -220,11 +220,40 @@ public final class ShopNetwork {
 	 * named or enchanted stacks are skipped unless the catalogue allows them.
 	 */
 	private static void sellAll(ServerPlayer player, WorldEconomy economy, ShopService service,
-			PlayerInventoryBridge inventory, CurrencyFormat currency, SoundPlayer sounds) {
+			PlayerInventoryBridge inventory, CurrencyFormat currency, SoundPlayer sounds, boolean confirmed) {
 		List<String> ids = inventory.sellableItemIds();
 		if (ids.isEmpty()) {
 			warn(player, "No eligible items found.");
 			sounds.failure(player);
+			return;
+		}
+
+		// Price the whole sale up front. A bulk sale can be worth far more than
+		// a single stack, so it gets the same confirmation threshold as any
+		// other sale rather than quietly skipping it.
+		int potentialItems = 0;
+		long potential = 0;
+		for (String id : ids) {
+			CatalogItem item = service.catalog().get(id);
+			if (item == null || !item.sellable()) {
+				continue;
+			}
+			int available = inventory.countEligible(id, item.allowCustom(), false);
+			if (available <= 0) {
+				continue;
+			}
+			potentialItems += available;
+			try {
+				potential = Money.add(potential, Money.multiply(item.sellPrice(), available));
+			} catch (ArithmeticException overflow) {
+				potential = Money.MAX_AMOUNT;
+			}
+		}
+		if (potentialItems > 0 && !confirmed && service.needsSaleConfirmation(potential)) {
+			ServerPlayNetworking.send(player, new ShopPayloads.Result("CONFIRM_SELL_ALL", "",
+				"Click again to confirm selling " + potentialItems + " item(s) for " + currency.format(potential)
+					+ ".", potentialItems, potential, economy.accountFor(player).balance()));
+			sounds.confirm(player);
 			return;
 		}
 

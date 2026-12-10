@@ -202,7 +202,10 @@ public final class ClientShopState {
 	 * about a buy or a sell, never anything else.
 	 */
 	public ShopPayloads.Action lastResultAction() {
-		if (this.lastResultKind.endsWith("SELL") || "SELL".equals(this.lastResultKind)) {
+		if (this.lastResultKind.endsWith("SELL_ALL")) {
+			return ShopPayloads.Action.SELL_ALL;
+		}
+		if (this.lastResultKind.endsWith("SELL")) {
 			return ShopPayloads.Action.SELL;
 		}
 		return ShopPayloads.Action.BUY;

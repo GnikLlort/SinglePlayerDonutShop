@@ -260,7 +260,7 @@ public final class SellScreen extends ScreenBase {
 	public void onStateChanged() {
 		ClientShopState state = ClientShopState.get();
 		if (state.lastResultKind().startsWith("CONFIRM") && state.lastResultQuantity() > 0) {
-			openScreen(new ConfirmScreen(ShopPayloads.Action.SELL, state.lastResultItemId(),
+			openScreen(new ConfirmScreen(state.lastResultAction(), state.lastResultItemId(),
 				state.lastResultQuantity(), false, state.lastResultTotal(), state.lastResultBalanceAfter(),
 				state.lastResultMessage()));
 			return;

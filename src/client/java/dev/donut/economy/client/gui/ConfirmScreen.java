@@ -60,7 +60,11 @@ public final class ConfirmScreen extends ScreenBase {
 	}
 
 	private void confirm() {
-		ClientNetwork.send(ShopPayloads.confirmed(this.action, this.itemId, this.quantity, this.includeOffhand));
+		if (this.action == ShopPayloads.Action.SELL_ALL) {
+			ClientNetwork.send(ShopPayloads.confirmed(ShopPayloads.Action.SELL_ALL, "", 0, false));
+		} else {
+			ClientNetwork.send(ShopPayloads.confirmed(this.action, this.itemId, this.quantity, this.includeOffhand));
+		}
 		back();
 	}
 
@@ -79,8 +83,10 @@ public final class ConfirmScreen extends ScreenBase {
 		ClientShopState state = ClientShopState.get();
 		CurrencyFormat currency = state.currency();
 		CatalogItem item = state.find(this.itemId);
-		String name = item != null ? item.displayName() : (this.itemId.isEmpty() ? "this" : this.itemId);
-		boolean buying = this.action != ShopPayloads.Action.SELL;
+		String name = item != null ? item.displayName()
+			: (this.itemId.isEmpty() ? (this.action == ShopPayloads.Action.SELL_ALL ? "everything you carry" : "this")
+				: this.itemId);
+		boolean buying = this.action == ShopPayloads.Action.BUY;
 
 		drawPanel(graphics, buying ? "Confirm purchase" : "Confirm sale", currency.format(state.balance()));
 
@@ -96,7 +102,10 @@ public final class ConfirmScreen extends ScreenBase {
 			y += 22;
 		}
 
-		text(graphics, (buying ? "Buy " : "Sell ") + this.quantity + " x " + name, x, y, GuiTheme.TEXT);
+		String headline = buying ? "Buy " + this.quantity + " x " + name
+			: (this.action == ShopPayloads.Action.SELL_ALL ? "Sell " + this.quantity + " item(s)"
+				: "Sell " + this.quantity + " x " + name);
+		text(graphics, headline, x, y, GuiTheme.TEXT);
 		y += 12;
 		text(graphics, "Total: " + currency.format(this.total), x, y,
 			buying ? GuiTheme.BUY : GuiTheme.SELL);
