@@ -30,12 +30,17 @@ import net.minecraft.world.item.ItemStack;
  * one step, and the footer always says what the current step will do.
  */
 public final class ShopScreen extends ScreenBase {
+	/**
+	 * The steps of the shop. There is no confirmation step here: the server
+	 * decides when a total is large enough to need one, and the answer is shown
+	 * on {@link ConfirmScreen} so the amount stays on screen while the player
+	 * decides.
+	 */
 	private enum View {
 		CATEGORIES,
 		ITEMS,
 		DETAIL,
 		SEARCH,
-		CONFIRM,
 	}
 
 	private static final int[] QUANTITIES = {1, 8, 16, 32, 64};
@@ -80,7 +85,6 @@ public final class ShopScreen extends ScreenBase {
 			case CATEGORIES -> buildCategories();
 			case ITEMS, SEARCH -> buildGrid();
 			case DETAIL -> buildDetail();
-			case CONFIRM -> buildConfirm();
 		}
 	}
 
@@ -90,7 +94,7 @@ public final class ShopScreen extends ScreenBase {
 		int x = this.leftPos + GuiTheme.PADDING;
 
 		area(x, y, 46, 16, () -> {
-			if (this.view == View.DETAIL || this.view == View.CONFIRM) {
+			if (this.view == View.DETAIL) {
 				setView(View.ITEMS);
 			} else if (this.view == View.ITEMS || this.view == View.SEARCH) {
 				setView(View.CATEGORIES);
@@ -200,15 +204,6 @@ public final class ShopScreen extends ScreenBase {
 			"Buy as many as you can afford and carry");
 	}
 
-	private void buildConfirm() {
-		int y = GuiTheme.gridY(this.topPos) + 2 * GuiTheme.SLOT;
-		area(GuiTheme.gridX(this.leftPos), y, 78, 18, () -> {
-			ClientNetwork.send(ShopPayloads.request(ShopPayloads.Action.BUY, this.itemId, this.quantity));
-			setView(View.DETAIL);
-		}, "Confirm the purchase");
-		area(GuiTheme.gridX(this.leftPos) + 82, y, 60, 18, () -> setView(View.DETAIL), "Cancel");
-	}
-
 	// ==================================================================
 	// Drawing
 	// ==================================================================
@@ -236,11 +231,6 @@ public final class ShopScreen extends ScreenBase {
 				drawPanel(graphics, item == null ? "Item" : item.displayName(),
 					state.currency().format(state.balance()));
 				drawDetail(graphics, mouseX, mouseY, item);
-			}
-			case CONFIRM -> {
-				CatalogItem item = state.find(this.itemId);
-				drawPanel(graphics, "Confirm purchase", state.currency().format(state.balance()));
-				drawConfirm(graphics, mouseX, mouseY, item);
 			}
 		}
 
@@ -375,67 +365,7 @@ public final class ShopScreen extends ScreenBase {
 			messageColour(System.currentTimeMillis(), GuiTheme.TEXT_DIM));
 	}
 
-	private void drawConfirm(GuiGraphicsExtractor graphics, int mouseX, int mouseY, CatalogItem item) {
-		CurrencyFormat currency = ClientShopState.get().currency();
-		int x = GuiTheme.gridX(this.leftPos);
-		int y = GuiTheme.gridY(this.topPos);
-
-		if (item != null) {
-			drawSlotBackground(graphics, x, y, false);
-			drawItem(graphics, new ItemStack(resolve(item.id())), x + 1, y + 1);
-			text(graphics, item.displayName(), x + 24, y + 1, GuiTheme.TEXT);
-			long total = 0;
-			try {
-				total = Math.multiplyExact(item.buyPrice(), (long) this.quantity);
-			} catch (ArithmeticException ignored) {
-				total = Long.MAX_VALUE;
-			}
-			text(graphics, "Confirm: buy " + this.quantity + " for " + currency.format(total), x, y + 24,
-				GuiTheme.MONEY);
-		}
-
-		int buttonY = y + 2 * GuiTheme.SLOT;
-		boolean confirmHovered = inside(mouseX, mouseY, x, buttonY, 78, 18);
-		drawButton(graphics, x, buttonY, 78, 18, "Confirm", confirmHovered, true);
-		boolean cancelHovered = inside(mouseX, mouseY, x + 82, buttonY, 60, 18);
-		drawButton(graphics, x + 82, buttonY, 60, 18, "Cancel", cancelHovered, true);
-		drawFooter(graphics, "This is a large purchase. Click Confirm to proceed.", GuiTheme.TEXT_DIM);
-	}
-
-	// ==================================================================
-	// Behaviour
-	// ==================================================================
-
-	/** Sets the view and rebuilds, keeping the message on screen. */
-	private void setView(View next) {
-		this.view = next;
-		if (next == View.SEARCH) {
-			openScreen(new SearchScreen());
-			return;
-		}
-		rebuild();
-	}
-
-	private void confirmPurchase(CatalogItem item, int amount) {
-		if (!item.purchasable()) {
-			say("This item is not for sale.", GuiTheme.ERROR);
-			return;
-		}
-		// The confirmation threshold is the server's to apply: it answers with
-		// CONFIRM and this screen, in turn, opens ConfirmScreen. Two places
-		// deciding would eventually disagree.
-		ClientNetwork.send(ShopPayloads.request(ShopPayloads.Action.BUY, item.id(), amount));
-	}
-
-	/** Price times quantity, saturating instead of overflowing. */
-	private static long totalFor(CatalogItem item, int quantity) {
-		try {
-			return Math.multiplyExact(item.buyPrice(), (long) quantity);
-		} catch (ArithmeticException overflow) {
-			return Long.MAX_VALUE;
-		}
-	}
-
+	/** Swaps this screen for another shop screen. */
 	private void openScreen(Screen screen) {
 		if (this.minecraft != null) {
 			this.minecraft.gui.setScreen(screen);
