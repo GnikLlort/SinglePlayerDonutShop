@@ -1,7 +1,7 @@
 {
 	"schemaVersion": 1,
 	"id": "donut_economy",
-	"version": "${version}",
+	"version": "${version}+${gitCommit}",
 	"name": "Donut Economy",
 	"description": "A single-player, DonutSMP-style fixed-price shop: /shop to buy, /sell to sell, a real balance in dollars, editable prices and a persistent transaction history.",
 	"authors": [

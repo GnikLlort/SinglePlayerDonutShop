@@ -51,12 +51,30 @@ test {
 	useJUnitPlatform()
 }
 
+// The commit the jar was built from, so a log line can prove which build is
+// running. "unknown" outside a git checkout (a source zip, for instance).
+def gitCommit = { ->
+	try {
+		def stdout = new ByteArrayOutputStream()
+		exec {
+			commandLine 'git', 'rev-parse', '--short=7', 'HEAD'
+			standardOutput = stdout
+			ignoreExitValue = true
+		}
+		def text = stdout.toString().trim()
+		return text.isEmpty() ? 'unknown' : text
+	} catch (Exception ignored) {
+		return 'unknown'
+	}
+}()
+
 processResources {
 	def version = project.version
 	inputs.property "version", version
+	inputs.property "gitCommit", gitCommit
 
 	filesMatching("fabric.mod.json") {
-		expand "version": version
+		expand "version": version, "gitCommit": gitCommit
 	}
 }
 

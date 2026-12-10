@@ -42,7 +42,19 @@ public final class DonutEconomy implements ModInitializer {
 		this.configManager.validatePriceFile();
 
 		ServerHooks.register();
-		LOGGER.info("Donut Economy loaded. The catalogue is built when a world starts.");
+		LOGGER.info("Donut Economy {} loaded. The catalogue is built when a world starts.", buildIdentity());
+	}
+
+	/**
+	 * The version string as reported by the mod container, commit included.
+	 * Printed at startup so a log always says which build it came from — the
+	 * difference between "the fix did not work" and "the fix is not installed"
+	 * is otherwise invisible.
+	 */
+	public static String buildIdentity() {
+		return FabricLoader.getInstance().getModContainer(MOD_ID)
+			.map(container -> container.getMetadata().getVersion().getFriendlyString())
+			.orElse("(unknown version)");
 	}
 
 	public static DonutEconomy get() {
