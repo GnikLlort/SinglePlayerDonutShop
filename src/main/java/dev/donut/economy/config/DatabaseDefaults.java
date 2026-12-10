@@ -104,11 +104,20 @@ public final class DatabaseDefaults {
 
 			long buyCents = buy == null ? 0 : Money.fromDollars(new BigDecimal(buy));
 			long sellCents = sell == null ? 0 : Money.fromDollars(new BigDecimal(sell));
-			entries.put(line.itemId, new PriceEntry(line.itemId, line.category.key(), buyCents, sellCents,
+			entries.putIfAbsent(line.itemId, new PriceEntry(line.itemId, line.category.key(), buyCents, sellCents,
 				buyCents > 0, sellCents > 0, line.allowCustom));
 		}
 
 		return List.copyOf(entries.values());
+	}
+
+	/**
+	 * Every catalogue line exactly as declared, duplicates included, so tests can
+	 * prove there are none. The public catalogue keeps the first entry per id.
+	 */
+	static List<Line> allLines() {
+		List<Line> lines = new ArrayList<>(lines());
+		return lines;
 	}
 
 	/** Convenience: the catalogue as a map keyed by item id. */
@@ -236,7 +245,6 @@ public final class DatabaseDefaults {
 		// ------------------------------------------------------------------
 		end(lines, "ender_pearl", "75.00", "30.00", "30.00", "12.00", "75.00", "30.00");
 		end(lines, "ender_chest", "2500.00", "1000.00", "600.00", "240.00", "2500.00", "1000.00");
-		end(lines, "end_stone", null, null, "4.00", "1.00", null, null);
 		end(lines, "end_rod", "100.00", "40.00", "35.00", "14.00", "100.00", "40.00");
 		end(lines, "chorus_fruit", "108.00", "43.00", "35.00", "14.00", "108.00", "43.00");
 		end(lines, "popped_chorus_fruit", "24.00", "10.00", "10.00", "4.00", "24.00", "10.00");

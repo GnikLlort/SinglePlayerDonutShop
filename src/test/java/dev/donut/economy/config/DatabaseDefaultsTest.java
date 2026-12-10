@@ -35,15 +35,20 @@ class DatabaseDefaultsTest {
 		}
 	}
 
-	@ParameterizedTest
-	@EnumSource(DatabaseDefaults.Preset.class)
-	@DisplayName("no item is listed twice")
-	void noDuplicateItems(DatabaseDefaults.Preset preset) {
+	@Test
+	@DisplayName("no item is declared twice")
+	void noDuplicateItems() {
+		// This is checked on the declared lines rather than the built catalogue:
+		// building collapses duplicates, which is exactly how a second
+		// end_stone line with null prices once zeroed the real one.
 		List<String> seen = new ArrayList<>();
-		for (PriceEntry entry : DatabaseDefaults.catalogue(preset)) {
-			assertTrue(!seen.contains(entry.itemId()), entry.itemId() + " is listed twice");
-			seen.add(entry.itemId());
+		List<String> duplicates = new ArrayList<>();
+		for (var line : DatabaseDefaults.allLines()) {
+			if (!seen.add(line.itemId())) {
+				duplicates.add(line.itemId());
+			}
 		}
+		assertTrue(duplicates.isEmpty(), "declared more than once: " + duplicates);
 	}
 
 	@ParameterizedTest
