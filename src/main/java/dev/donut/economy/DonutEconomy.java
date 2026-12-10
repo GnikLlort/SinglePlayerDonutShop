@@ -34,13 +34,15 @@ public final class DonutEconomy implements ModInitializer {
 		this.configManager = new ConfigManager(FabricLoader.getInstance().getConfigDir().resolve(MOD_ID));
 		this.configManager.initialise();
 
+		// Only the price FILE is read here. Joining prices with real items needs
+		// Minecraft's item registry to have bound its components, which has not
+		// happened yet during the main entrypoint; CatalogManager.ensureLoaded()
+		// finishes the job when a client or server starts.
 		this.catalogManager = new CatalogManager(this.configManager);
-		this.catalogManager.reload();
+		this.configManager.validatePriceFile();
 
-		LOGGER.info("Donut Economy: loading the shop commands and network channel...");
 		ServerHooks.register();
-		LOGGER.info("Donut Economy ready: {} catalogue entries, {} problem(s) in the price file.",
-			this.catalogManager.catalog().size(), this.catalogManager.catalog().loadProblems().size());
+		LOGGER.info("Donut Economy loaded. The catalogue is built when a world starts.");
 	}
 
 	public static DonutEconomy get() {

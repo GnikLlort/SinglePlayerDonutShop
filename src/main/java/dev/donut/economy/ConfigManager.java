@@ -32,6 +32,7 @@ public final class ConfigManager {
 	private final Path directory;
 	private ShopSettings settings;
 	private final List<String> problems = new ArrayList<>();
+	private List<String> priceProblems = List.of();
 
 	public ConfigManager(Path directory) {
 		this.directory = directory;
@@ -95,6 +96,27 @@ public final class ConfigManager {
 		for (String problem : this.problems) {
 			DonutEconomy.LOGGER.warn("Configuration: {}", problem);
 		}
+	}
+
+	/**
+	 * Reads {@code prices.json} and records any problems, without needing
+	 * Minecraft. Safe to call from the mod entrypoint: it only touches the file
+	 * system, never the item registry.
+	 *
+	 * @return the number of problems found
+	 */
+	public int validatePriceFile() {
+		PriceFile.LoadResult loaded = loadPrices();
+		this.priceProblems = List.copyOf(loaded.problems());
+		for (String problem : loaded.problems()) {
+			DonutEconomy.LOGGER.warn("prices.json: {}", problem);
+		}
+		return loaded.problems().size();
+	}
+
+	/** Problems found the last time the price file was read. */
+	public List<String> priceProblems() {
+		return this.priceProblems;
 	}
 
 	/** Writes {@code prices.json} from a preset, replacing the current file. */

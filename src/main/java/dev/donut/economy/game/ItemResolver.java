@@ -31,9 +31,14 @@ public final class ItemResolver implements Catalog.ItemMetadata {
 			return null;
 		}
 
-		ItemStack stack = new ItemStack(item);
-		int maxStack = Math.max(1, stack.getMaxStackSize());
-		return new ItemMeta(maxStack, stack.getHoverName().getString());
+		// No ItemStack here: constructing one reads DataComponents.MAX_STACK_SIZE
+		// through the item's registry holder, and that throws "Components not
+		// bound yet" if the catalogue is built before item components are bound
+		// (which is exactly what happens in the mod's main entrypoint). Asking
+		// the item directly is safe at any point in startup.
+		int maxStack = Math.max(1, item.getDefaultMaxStackSize());
+		String name = item.getName(ItemStack.EMPTY).getString();
+		return new ItemMeta(maxStack, name);
 	}
 
 	/** Whether this id names a real item that can be put in an inventory. */

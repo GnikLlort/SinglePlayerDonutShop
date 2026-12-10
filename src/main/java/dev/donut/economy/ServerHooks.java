@@ -72,8 +72,17 @@ public final class ServerHooks {
 
 		ServerLifecycleEvents.SERVER_STARTING.register(server -> {
 			try {
+				// Item components are bound by now, so the catalogue can finally
+				// be joined with real items.
+				try {
+					DonutEconomy.get().catalogManager().ensureLoaded();
+				} catch (RuntimeException catalogueFailure) {
+					LOGGER.error("The shop catalogue could not be built; the shop will be unavailable this "
+						+ "session.", catalogueFailure);
+				}
 				economy = WorldEconomy.open(server);
 				economy.service().setCatalog(DonutEconomy.get().catalogManager().catalog());
+				DonutEconomy.get().configManager().validatePriceFile();
 				LOGGER.info("Opened the economy at {} ({} mode).", economy.file(),
 					economy.perWorld() ? "per-world" : "shared");
 			} catch (RuntimeException error) {

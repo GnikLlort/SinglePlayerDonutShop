@@ -31,6 +31,30 @@ public final class CatalogManager {
 	}
 
 	/**
+	 * Builds the catalogue for the first time, once the game has finished
+	 * registering item components.
+	 *
+	 * <p>Doing this in the mod's entrypoint would mean reading item data while
+	 * Minecraft is still binding registry components, which throws
+	 * "Components not bound yet" on any item lookup. Item components are bound
+	 * before the client or server starts, so this is called from there.
+	 *
+	 * @return true when a catalogue was built by this call
+	 */
+	public synchronized boolean ensureLoaded() {
+		if (this.catalog.size() > 0) {
+			return false;
+		}
+		reload(true);
+		return true;
+	}
+
+	/** Whether a real catalogue has been built yet. */
+	public boolean isLoaded() {
+		return this.catalog.size() > 0;
+	}
+
+	/**
 	 * Re-reads {@code prices.json} and rebuilds the catalogue.
 	 *
 	 * @param fallbackToPreset when the file cannot be read at all, rebuild from
