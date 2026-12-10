@@ -139,6 +139,7 @@ Minecraft. What they cover:
 | Persistence | a balance survives a save and a reload |
 | Price file | bad entries are reported and skipped without emptying the shop; the documented `buy`/`sell` spellings load; prices round-trip |
 | Shipped catalogue | every preset is usable, no item is declared twice, and nothing sells for as much as it costs |
+| Startup | the catalogue can be built without a running game, and an unbuilt one is detectable rather than silently empty |
 
 ## Design notes
 
@@ -165,14 +166,16 @@ default install the profile root is
 the profile's **Mods** tab (folder icon) to be sure, and check the jar shows as
 **Enabled**.
 
-**A line to look for.** The mod logs one line when it loads:
+**Lines to look for.** The mod logs these, in order:
 
 ```
-Donut Economy ready: 137 catalogue entries, 0 problem(s) in the price file.
+Donut Economy loaded. The catalogue is built when a world starts.
+Opened the economy at .../donut-economy/economy.json (per-world mode).
 ```
 
-If that line is absent, the mod never ran. If it is present but `/shop` does
-nothing, the command registration is the problem, not the mod file.
+The first appears at startup, the second when a world loads. If the first is
+absent, the mod never ran. If the second is absent, the world never reached the
+economy — check for an error line from `DonutEconomy` just above it.
 
 **`/shop` says the screen is not available.** That message comes from the
 common half running without the client half — it happens on a dedicated server,
