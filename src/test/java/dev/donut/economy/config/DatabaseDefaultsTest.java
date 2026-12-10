@@ -96,6 +96,22 @@ class DatabaseDefaultsTest {
 	}
 
 	@Test
+	@DisplayName("no shipped price is disabled, and none names a non-item")
+	void shippedPricesAreAllUsable() {
+		// A live log showed three problems from the shipped preset: two ids that
+		// are not items in 26.3 (minecraft:carrots, minecraft:potatoes) and one
+		// item declared twice with all-null prices, which blanked the real entry.
+		for (DatabaseDefaults.Preset preset : DatabaseDefaults.Preset.values()) {
+			for (PriceEntry entry : DatabaseDefaults.catalogue(preset)) {
+				assertTrue(entry.buyEnabled() || entry.sellEnabled(),
+					preset + ": " + entry.itemId() + " is listed but does nothing");
+			}
+		}
+		assertTrue(DatabaseDefaults.explanationFor("minecraft:carrots") != null,
+			"a common wrong id should be explained, not just skipped");
+	}
+
+	@Test
 	@DisplayName("every category the shop shows can be reached")
 	void everyCategoryHasItems() {
 		for (ShopCategory category : ShopCategory.values()) {

@@ -61,7 +61,9 @@ public final class Catalog {
 		for (PriceEntry entry : entries) {
 			ItemMeta meta = metadata.lookup(entry.itemId());
 			if (meta == null) {
-				allProblems.add(entry.itemId() + ": no such item in this version of Minecraft; the entry was skipped");
+				String hint = dev.donut.economy.config.DatabaseDefaults.explanationFor(entry.itemId());
+				allProblems.add(entry.itemId() + ": no such item in this version of Minecraft"
+					+ (hint == null ? "" : " (" + hint + ")") + "; the entry was skipped");
 				continue;
 			}
 			ShopCategory category = ShopCategory.byKey(entry.categoryId());

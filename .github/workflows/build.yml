@@ -12,6 +12,10 @@ jobs:
   build:
     name: Build and test
     runs-on: ubuntu-24.04
+    env:
+      # github.sha works on pull_request runs too, where GITHUB_SHA in the shell
+      # is the merge commit; either way the jar can name the commit it came from.
+      STAMP_COMMIT: ${{ github.sha }}
     steps:
       - uses: actions/checkout@v6
 
@@ -40,16 +44,16 @@ jobs:
       # retries: Maven Central answers 429 to shared CI runners fairly often, and
       # a rate limit is not a build failure.
       - name: Compile common sources
-        run: ./tools/gradle-retry.sh compileJava -PgitCommit=${GITHUB_SHA::7}
+        run: ./tools/gradle-retry.sh compileJava -PgitCommit=${STAMP_COMMIT:0:7}
 
       - name: Compile client sources
-        run: ./tools/gradle-retry.sh compileClientJava -PgitCommit=${GITHUB_SHA::7}
+        run: ./tools/gradle-retry.sh compileClientJava -PgitCommit=${STAMP_COMMIT:0:7}
 
       - name: Run unit tests
-        run: ./tools/gradle-retry.sh test -PgitCommit=${GITHUB_SHA::7}
+        run: ./tools/gradle-retry.sh test -PgitCommit=${STAMP_COMMIT:0:7}
 
       - name: Build the jar
-        run: ./tools/gradle-retry.sh build -PgitCommit=${GITHUB_SHA::7}
+        run: ./tools/gradle-retry.sh build -PgitCommit=${STAMP_COMMIT:0:7}
 
       - name: Upload the mod jar
         if: success()

@@ -65,6 +65,10 @@ public final class ServerHooks {
 		}
 		registered = true;
 
+		// Without this no /shop, /sell, /balance or /economy command exists at
+		// all; it is a separate call from the network registration below.
+		dev.donut.economy.command.ShopCommands.register();
+
 		PayloadTypeRegistry.serverboundPlay().register(ShopPayloads.Request.TYPE, ShopPayloads.Request.CODEC);
 		PayloadTypeRegistry.clientboundPlay().register(ShopPayloads.Snapshot.TYPE, ShopPayloads.Snapshot.CODEC);
 		PayloadTypeRegistry.clientboundPlay().register(ShopPayloads.Result.TYPE, ShopPayloads.Result.CODEC);

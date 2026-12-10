@@ -78,6 +78,25 @@ public final class DatabaseDefaults {
 			String balancedBuy, String balancedSell, String classicBuy, String classicSell, boolean allowCustom) {
 	}
 
+	/**
+	 * Ids that are not vanilla items but are commonly pasted into a price file,
+	 * usually from a server plugin or a modpack. Reported by name so the problem
+	 * reads as "this is a Hypixel item", not "no such item".
+	 */
+	private static final Map<String, String> KNOWN_NOT_ITEMS = Map.ofEntries(
+		Map.entry("minecraft:carrots", "the item is minecraft:carrot"),
+		Map.entry("minecraft:potatoes", "the item is minecraft:potato"),
+		Map.entry("minecraft:raw_fish", "fish are separate items (cod, salmon, tropical_fish, pufferfish)"),
+		Map.entry("minecraft:leather_helmet_dyed", "dyed armour is one item with a colour component"),
+		Map.entry("skyblock:enchanted_diamond", "this is a Hypixel SkyBlock item, not a Minecraft item"),
+		Map.entry("hypixel:hyperion", "this is a Hypixel SkyBlock item, not a Minecraft item")
+	);
+
+	/** A human explanation for a common wrong id, or {@code null}. */
+	public static String explanationFor(String itemId) {
+		return KNOWN_NOT_ITEMS.get(itemId);
+	}
+
 	private DatabaseDefaults() {
 	}
 
@@ -188,7 +207,6 @@ public final class DatabaseDefaults {
 		ore(lines, "copper_ingot", "12.00", "4.00", "4.00", "1.50", "12.00", "4.00");
 		ore(lines, "raw_copper", "8.00", "3.00", "3.00", "1.00", "8.00", "3.00");
 		ore(lines, "amethyst_shard", "60.00", "20.00", "20.00", "7.00", "60.00", "20.00");
-		ore(lines, "quartz", null, null, "10.00", "3.50", "30.00", "10.00");
 
 		// ------------------------------------------------------------------
 		// Food
@@ -216,8 +234,6 @@ public final class DatabaseDefaults {
 		farm(lines, "cactus", "6.00", "2.00", "3.00", "1.00", "6.00", "2.00");
 		farm(lines, "bamboo", "6.00", "2.00", "3.00", "1.00", "6.00", "2.00");
 		farm(lines, "nether_wart", "6.00", "2.00", "3.00", "1.00", "6.00", "2.00");
-		farm(lines, "carrots", null, null, "3.00", "1.00", "8.00", "3.00");
-		farm(lines, "potatoes", null, null, "3.00", "1.00", "8.00", "3.00");
 		farm(lines, "beetroot", "8.00", "3.00", "3.00", "1.00", "8.00", "3.00");
 		farm(lines, "cocoa_beans", "12.00", "4.00", "4.00", "1.50", "12.00", "4.00");
 		farm(lines, "pumpkin", "25.00", "8.00", "8.00", "3.00", "25.00", "8.00");
