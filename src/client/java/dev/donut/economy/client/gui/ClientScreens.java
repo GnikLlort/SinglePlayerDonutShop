@@ -28,17 +28,31 @@ public final class ClientScreens {
 		open(player, page, "");
 	}
 
-	/** Opens a shop screen, passing an argument such as a search query. */
+	/**
+	 * Opens a shop screen, passing an argument such as a search query.
+	 *
+	 * <p>In single-player this is called from the integrated server's thread, and
+	 * screens may only be touched on the client thread, so the switch is handed
+	 * to the client to run on its next tick.
+	 */
 	public static void open(ServerPlayer player, ShopScreens.Page page, String argument) {
 		Minecraft client = Minecraft.getInstance();
-		if (client.player == null) {
+		if (client.player == null || player == null) {
 			return;
 		}
-		if (client.player.getUUID() == null || player == null || !client.player.getUUID().equals(player.getUUID())) {
+		if (!client.player.getUUID().equals(player.getUUID())) {
 			// A screen for somebody else is not ours to open.
 			return;
 		}
 
+		client.execute(() -> show(page, argument));
+	}
+
+	private static void show(ShopScreens.Page page, String argument) {
+		Minecraft client = Minecraft.getInstance();
+		if (client.player == null) {
+			return;
+		}
 		switch (page) {
 			case MAIN -> client.gui.setScreen(new ShopScreen());
 			case SELL -> client.gui.setScreen(new SellScreen());
