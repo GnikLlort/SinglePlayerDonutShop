@@ -1,0 +1,90 @@
+plugins {
+	// Minecraft 26.x is published unobfuscated, so Loom's non-remapping plugin id is used.
+	id 'net.fabricmc.fabric-loom' version "${loom_version}"
+	id 'maven-publish'
+}
+
+base {
+	archivesName = project.archives_base_name
+}
+
+repositories {
+	// Loom supplies the Minecraft and Fabric repositories. Everything this mod
+	// needs (Gson, Brigadier, slf4j, the game itself) already comes with them,
+	// so no third-party repository is added and no extra dependency is pulled in.
+}
+
+loom {
+	// The mod is a single-player/client mod, but the shop logic lives in the
+	// common source set so it can be unit tested and so the dedicated-server
+	// path keeps working if someone runs it that way.
+	splitEnvironmentSourceSets()
+
+	mods {
+		"donut_economy" {
+			sourceSet sourceSets.main
+			sourceSet sourceSets.client
+		}
+	}
+
+	runs {
+		client {
+			client()
+			configName = 'Minecraft Client'
+			ideConfigGenerated = true
+		}
+	}
+}
+
+dependencies {
+	minecraft "com.mojang:minecraft:${project.minecraft_version}"
+	implementation "net.fabricmc:fabric-loader:${project.loader_version}"
+	implementation "net.fabricmc.fabric-api:fabric-api:${project.fabric_api_version}"
+
+	// The economy engine is deliberately game-independent wherever possible so
+	// it can be tested without launching Minecraft.
+	testImplementation "org.junit.jupiter:junit-jupiter:5.11.4"
+	testRuntimeOnly "org.junit.platform:junit-platform-launcher"
+}
+
+test {
+	useJUnitPlatform()
+}
+
+processResources {
+	def version = project.version
+	inputs.property "version", version
+
+	filesMatching("fabric.mod.json") {
+		expand "version": version
+	}
+}
+
+tasks.withType(JavaCompile).configureEach {
+	it.options.release = project.java_version as Integer
+	it.options.encoding = 'UTF-8'
+}
+
+java {
+	withSourcesJar()
+
+	sourceCompatibility = JavaVersion.VERSION_25
+	targetCompatibility = JavaVersion.VERSION_25
+}
+
+jar {
+	def projectName = project.name
+	inputs.property "projectName", projectName
+
+	from("LICENSE") {
+		rename { "${it}_$projectName" }
+	}
+}
+
+publishing {
+	publications {
+		create("mavenJava", MavenPublication) {
+			from components.java
+		}
+	}
+}
